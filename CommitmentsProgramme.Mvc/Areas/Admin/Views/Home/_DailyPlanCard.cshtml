@@ -1,0 +1,112 @@
+﻿
+@model DailyPlanCardVm
+<div class="card card-primary">
+
+    <div class="card-header">
+
+        <h3 class="card-title">
+
+            <i class="bi bi-calendar-check"></i>
+
+            الخطة اليومية
+
+        </h3>
+
+    </div>
+
+    <div class="card-body">
+
+        <table class="table table-bordered">
+
+            <tr>
+
+                <th width="35%">التاريخ</th>
+
+                <td>@Model.Date.ToString("dddd", new CultureInfo("ar-EG")).ToArabic()
+                
+                الموافق
+                    @Model.Date.ToString("dd/MM/yyyy", new CultureInfo("ar-EG")).ToArabic()
+                </td>
+
+            </tr>
+
+            <tr>
+
+                <th>ضابط عظيم</th>
+
+                <td>@Model.SeniorOfficer</td>
+
+            </tr>
+
+            <tr>
+
+                <th>ضابط نبطشي</th>
+
+                <td>@Model.DutyOfficer</td>
+
+            </tr>
+
+            <tr>
+
+                <th>عدد الالتزامات</th>
+
+                <td>
+
+                    <span class="badge bg-success">
+
+                        @Model.CommitmentsCount
+
+                    </span>
+
+                </td>
+
+            </tr>
+
+        </table>
+
+    </div>
+
+    <div class="card-footer text-end">
+
+        <a
+
+          asp-area="@DefaultRoles.Admin"
+          asp-controller="DailyPlan"
+           asp-action="Details"
+           asp-route-date="@DateOnly.FromDateTime(DateTime.Today)"
+           class="btn btn-primary">
+
+            <i class="bi bi-eye"></i>
+
+            عرض الخطة
+
+        </a>
+
+        <a asp-area="@DefaultRoles.Admin"
+           asp-controller="DailyPlan"
+           asp-action="Create"
+           asp-route-id="@Model.Id"
+           class="btn btn-warning">
+
+            <i class="fa-solid fa-pen-to-square"></i>
+
+            تعديل الخطة
+
+        </a>
+
+        <a asp-area="@DefaultRoles.Admin"
+           asp-controller="DailyPlan"
+           asp-action="Print"
+           asp-route-date="@DateOnly.FromDateTime(DateTime.Today)"
+           target="_blank"
+           class="btn btn-danger">
+
+            <i class="bi bi-printer"></i>
+
+            طباعة
+
+        </a>
+
+    </div>
+
+</div>

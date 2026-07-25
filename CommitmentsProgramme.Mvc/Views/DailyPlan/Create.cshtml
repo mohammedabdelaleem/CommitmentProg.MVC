@@ -1,0 +1,168 @@
+﻿@model DailyPlanVm
+
+@{
+    var pageMainTitle = Model.Id == 0 ? "إنشاء خطة يومية" : "تعديل خطة يومية";
+    ViewData["Title"] = pageMainTitle;
+
+    string FormatDateWithArabicNumbers(DateOnly date)
+    {
+        var culture = new System.Globalization.CultureInfo("ar-EG");
+        var dateTime = new DateTime(date.Year, date.Month, date.Day);
+        var formatted = dateTime.ToString("dddd، dd MMMM yyyy", culture);
+        return formatted.ToArabic();
+    }
+}
+
+<div class="container-fluid py-2">
+    <form asp-action="Create" method="post" id="dailyPlanForm">
+        <div asp-validation-summary="All" class="text-danger my-3"></div>
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="IsInsideFirst" id="IsInsideFirstHidden" />
+
+        <!-- Page Header -->
+        <div class="d-flex justify-content-between align-items-center mb-2 pb-1 border-bottom flex-wrap gap-1">
+            <div>
+                <h6 class="mb-0 text-primary">
+                    <i class="fa-regular fa-calendar-plus me-1"></i>
+                    @pageMainTitle
+                </h6>
+                @if (Model.Id > 0)
+                {
+                    <small class="text-muted" style="font-size:0.7rem;">
+                        <i class="fa-regular fa-calendar me-1"></i>
+                        @FormatDateWithArabicNumbers(Model.PlanDate)
+                    </small>
+                }
+            </div>
+            <div class="d-flex gap-1">
+                <button type="button" id="btnAddCommitment" class="btn btn-sm btn-success">
+                    <i class="fa-solid fa-plus me-1"></i> إضافة
+                </button>
+                <button type="submit" class="btn btn-sm btn-primary" title="حفظ الخطة اليومية">
+                    <i class="fa-regular fa-floppy-disk me-1"></i> حفظ
+                </button>
+            </div>
+        </div>
+
+        <!-- Inside Commitments -->
+        <div class="card shadow-sm mb-2">
+            <div class="card-header bg-primary text-white py-1 d-flex justify-content-between align-items-center">
+                <span style="font-size:0.75rem;"><i class="fa-solid fa-building me-1"></i>الالتزامات الداخلية</span>
+                <span class="badge bg-light text-primary" id="insideCount" style="font-size:0.6rem;padding:0 6px;">0</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped mb-0 commitments-table">
+                        <thead>
+                            <tr>
+                                <th class="text-center" style="width:20px;">#</th>
+                                <th class="text-center" style="width:20px;">الأولوية</th>
+                                <th style="width:55px;">الوقت</th>
+                                <th>الالتزام</th>
+                                <th style="width:80px;">المكان</th>
+                                <th style="width:110px;">الأفرع</th>
+                                <th style="width:110px;">الحضور</th>
+                                <th class="text-center" style="width:70px;">إجراء</th>
+                            </tr>
+                        </thead>
+                        <tbody id="insideCommitmentsBody">
+                            <tr id="empty-inside-row">
+                                <td colspan="8" class="text-center text-muted py-2" style="font-size:0.7rem;">
+                                    <i class="fa-regular fa-inbox me-1"></i>
+                                    لا توجد التزامات داخل الوحدة
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Outside Commitments -->
+        <div class="card shadow-sm mb-2">
+            <div class="card-header bg-success text-white py-1 d-flex justify-content-between align-items-center">
+                <span style="font-size:0.75rem;"><i class="fa-solid fa-truck me-1"></i>الالتزامات الخارجية</span>
+                <span class="badge bg-light text-success" id="outsideCount" style="font-size:0.6rem;padding:0 6px;">0</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped mb-0 commitments-table">
+                        <thead>
+                            <tr>
+                                <th class="text-center" style="width:20px;">#</th>
+                                <th class="text-center" style="width:20px;">الأولوية</th>
+                                <th style="width:55px;">الوقت</th>
+                                <th>الالتزام</th>
+                                <th style="width:80px;">المكان</th>
+                                <th style="width:110px;">الأفرع</th>
+                                <th style="width:110px;">الحضور</th>
+                                <th class="text-center" style="width:70px;">إجراء</th>
+                            </tr>
+                        </thead>
+                        <tbody id="outsideCommitmentsBody">
+                            <tr id="empty-outside-row">
+                                <td colspan="8" class="text-center text-muted py-2" style="font-size:0.7rem;">
+                                    <i class="fa-regular fa-inbox me-1"></i>
+                                    لا توجد التزامات خارج الوحدة
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Officer Information - At Bottom -->
+        <div class="row g-2 mt-2 pt-1 border-top">
+            <div class="col-md-3">
+                <label asp-for="PlanDate" class="form-label" style="font-size:0.7rem;margin-bottom:0;">التاريخ</label>
+                <input asp-for="PlanDate" type="date" class="form-control form-control-sm" readonly style="padding:0.15rem 0.3rem;font-size:0.7rem;height:28px;" />
+            </div>
+            <div class="col-md-3">
+                <label asp-for="SeniorOfficerId" class="form-label" style="font-size:0.7rem;margin-bottom:0;">ضابط عظيم</label>
+                <select asp-for="SeniorOfficerId" asp-items="Model.SeniorOfficers" class="form-select form-select-sm" style="padding:0.15rem 0.3rem;font-size:0.7rem;height:28px;">
+                    <option value="">-- اختر --</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="DutyOfficerId" class="form-label" style="font-size:0.7rem;margin-bottom:0;">ضابط نوبتجي</label>
+                <select asp-for="DutyOfficerId" asp-items="Model.DutyOfficers" class="form-select form-select-sm" style="padding:0.15rem 0.3rem;font-size:0.7rem;height:28px;">
+                    <option value="">-- اختر --</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+                <div class="form-check">
+                    <input asp-for="IsInsideFirst" class="form-check-input" type="checkbox" id="IsInsideFirst">
+                    <label class="form-check-label" for="IsInsideFirst" style="font-size:0.7rem;">
+                        <i class="fa-solid fa-arrows-up-down me-1"></i>
+                        عرض الداخلي أولاً
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hidden inputs container -->
+        <div id="hiddenCommitments"></div>
+    </form>
+</div>
+
+<partial name="_CommitmentModal" model="Model" />
+
+@section Scripts {
+    <partial name="_CommitmentScripts" model="Model" />
+    <script>
+        $(function(){
+            if (typeof loadMiniCalendar === 'function') {
+                loadMiniCalendar();
+            }
+
+            // Sync checkbox with hidden input
+            $('#IsInsideFirst').on('change', function() {
+                $('#IsInsideFirstHidden').val($(this).is(':checked') ? 'true' : 'false');
+            });
+
+            // Initialize hidden input on page load
+            $('#IsInsideFirstHidden').val($('#IsInsideFirst').is(':checked') ? 'true' : 'false');
+        });
+    </script>
+}

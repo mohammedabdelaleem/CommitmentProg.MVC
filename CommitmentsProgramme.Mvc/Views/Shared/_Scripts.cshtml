@@ -1,0 +1,208 @@
+﻿@* ============================================
+    SCRIPTS 
+    ============================================ *@
+
+@* 1. JQUERY - Everything depends on this *@
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+@* 2. JQUERY VALIDATION *@
+<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+
+@* 3. BOOTSTRAP 5.3+ *@
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+@* 4. EXTERNAL LIBRARIES *@
+<script src="~/js/externalfiles/overlayscrollbars.browser.es6.min.js"></script>
+<script src="~/js/externalfiles/sortable.min.js"></script>
+<script src="~/js/externalfiles/toastr.min.js"></script>
+<script src="~/js/externalfiles/sweetalert2.all.min.js"></script>
+
+@* 5. SELECT2 *@
+<script src="~/js/externalfiles/select2.min.js"></script>
+
+@* 6. DATATABLES *@
+<script src="https://cdn.datatables.net/2.3.2/js/dataTables.js"></script>
+<script src="https://cdn.datatables.net/2.3.2/js/dataTables.bootstrap5.js"></script>
+<script src="https://cdn.datatables.net/responsive/3.0.7/js/dataTables.responsive.js"></script>
+<script src="https://cdn.datatables.net/responsive/3.0.7/js/responsive.bootstrap5.js"></script>
+<script src="https://cdn.datatables.net/buttons/3.2.5/js/dataTables.buttons.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/3.2.5/js/buttons.bootstrap5.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/vfs_fonts.js"></script>
+<script src="https://cdn.datatables.net/buttons/3.2.5/js/buttons.html5.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/3.2.5/js/buttons.print.min.js"></script>
+
+@* 7. FULLCALENDAR *@
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.17/index.global.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.17/locales-all.global.min.js"></script>
+
+@* 8. ADMINLTE *@
+<script src="~/Admin/js/adminlte.js" asp-append-version="true"></script>
+
+@* 9. FONTAWESOME *@
+<script src="~/js/externalfiles/fontawesome.all.min.js"></script>
+
+@* 10. PROJECT SCRIPTS *@
+<script src="~/js/datatables.js"></script>
+<script src="~/js/dashboard.js"></script>
+<script src="~/js/calender.js"></script>
+
+@* 11. SELECT2 INITIALIZATION *@
+<script>
+    $(document).ready(function () {
+        // Initialize Select2 for all elements
+        function initSelect2() {
+            $(".select2").select2({
+                theme: "bootstrap-5",
+                width: "100%",
+                dir: "rtl",
+                placeholder: "اختر",
+                dropdownParent: $("#commitmentModal")
+            });
+
+            $(".select2-multiple").select2({
+                theme: "bootstrap-5",
+                width: "100%",
+                dir: "rtl",
+                placeholder: "اختر",
+                closeOnSelect: false,
+                dropdownParent: $("#commitmentModal")
+            });
+        }
+
+        initSelect2();
+
+        // Re-initialize after modal opens
+        $("#commitmentModal").on("shown.bs.modal", function () {
+            $(".select2, .select2-multiple").each(function () {
+                $(this).select2({
+                    theme: "bootstrap-5",
+                    width: "100%",
+                    dir: "rtl",
+                    dropdownParent: $("#commitmentModal")
+                });
+            });
+        });
+
+        // Re-initialize after AJAX content loads
+        $(document).on('ajaxComplete', function () {
+            $(".select2:not(.select2-hidden-accessible), .select2-multiple:not(.select2-hidden-accessible)")
+                .each(function () {
+                    $(this).select2({
+                        theme: "bootstrap-5",
+                        width: "100%",
+                        dir: "rtl",
+                        dropdownParent: $("#commitmentModal")
+                    });
+                });
+        });
+    });
+</script>
+
+@* 12. OVERLAY SCROLLBARS *@
+<script>
+    const SELECTOR_SIDEBAR_WRAPPER = '.sidebar-wrapper';
+
+    const Default = {
+        scrollbarTheme: 'os-theme-light',
+        scrollbarAutoHide: 'leave',
+        scrollbarClickScroll: true
+    };
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const sidebarWrapper = document.querySelector(SELECTOR_SIDEBAR_WRAPPER);
+        const isMobile = window.innerWidth <= 992;
+
+        if (sidebarWrapper &&
+            typeof OverlayScrollbarsGlobal !== "undefined" &&
+            OverlayScrollbarsGlobal.OverlayScrollbars &&
+            !isMobile) {
+            OverlayScrollbarsGlobal.OverlayScrollbars(sidebarWrapper, {
+                scrollbars: {
+                    theme: Default.scrollbarTheme,
+                    autoHide: Default.scrollbarAutoHide,
+                    clickScroll: Default.scrollbarClickScroll
+                }
+            });
+        }
+    });
+</script>
+
+@* 13. COLOR MODE TOGGLE *@
+<script>
+    (() => {
+        'use strict';
+
+        const STORAGE_KEY = 'lte-theme';
+
+        const getStoredTheme = () => localStorage.getItem(STORAGE_KEY);
+        const setStoredTheme = (theme) => localStorage.setItem(STORAGE_KEY, theme);
+
+        const prefersDark = () => globalThis.matchMedia('(prefers-color-scheme: dark)').matches;
+
+        const getPreferredTheme = () => {
+            const stored = getStoredTheme();
+            if (stored) return stored;
+            return prefersDark() ? 'dark' : 'light';
+        };
+
+        const setTheme = (theme) => {
+            const resolved = theme === 'auto' ? (prefersDark() ? 'dark' : 'light') : theme;
+            document.documentElement.setAttribute('data-bs-theme', resolved);
+        };
+
+        setTheme(getPreferredTheme());
+
+        const showActiveTheme = (theme) => {
+            document.querySelectorAll('[data-bs-theme-value]').forEach((el) => {
+                el.classList.remove('active');
+                el.setAttribute('aria-pressed', 'false');
+                const check = el.querySelector('.bi-check-lg');
+                if (check) check.classList.add('d-none');
+            });
+            const active = document.querySelector(`[data-bs-theme-value="${theme}"]`);
+            if (active) {
+                active.classList.add('active');
+                active.setAttribute('aria-pressed', 'true');
+                const check = active.querySelector('.bi-check-lg');
+                if (check) check.classList.remove('d-none');
+            }
+            document.querySelectorAll('[data-lte-theme-icon]').forEach((icon) => {
+                icon.classList.toggle('d-none', icon.dataset.lteThemeIcon !== theme);
+            });
+        };
+
+        globalThis.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+            const stored = getStoredTheme();
+            if (!stored || stored === 'auto') setTheme(getPreferredTheme());
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            showActiveTheme(getPreferredTheme());
+            document.querySelectorAll('[data-bs-theme-value]').forEach((toggle) => {
+                toggle.addEventListener('click', () => {
+                    const theme = toggle.getAttribute('data-bs-theme-value');
+                    setStoredTheme(theme);
+                    setTheme(theme);
+                    showActiveTheme(theme);
+                });
+            });
+        });
+    })();
+</script>
+
+@* 14. CALENDAR INITIALIZATION - MOVED HERE *@
+<script>
+    $(document).ready(function () {
+        // Initialize mini calendar if container exists
+        if ($("#calendarContainer").length > 0 && $("#calendarContainer").children().length === 0) {
+            if (typeof loadMiniCalendar === 'function') {
+                loadMiniCalendar();
+            }
+        }
+    });
+</script>
+
+@* 15. TOASTER PARTIAL *@
+<partial name="_Toaster" />

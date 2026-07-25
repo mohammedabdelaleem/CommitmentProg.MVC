@@ -1,0 +1,398 @@
+﻿@{
+    var userFullname = User.FindFirst(SharedData.CustomeClaims.FullName)?.Value;
+
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+
+    DateOnly currentPlanDate =
+       ViewData["CurrentPlanDate"] is DateOnly d
+           ? d
+           : DateOnly.FromDateTime(DateTime.Today);
+
+}
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <title>
+        @(string.IsNullOrWhiteSpace(ViewData["Title"]?.ToString()) ? "ادارة الالتزامات" : ViewData["Title"])
+    </title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#007bff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)" />
+
+    <meta name="title" content="ادارة البرنامج" />
+    <meta name="author" content="Eng Mohammed Abdelaleem Abdeldaym EMAA©️" />
+    <meta name="description"
+          content="AdminLTE is a Free Bootstrap 5 Admin Dashboard, 30 example pages using Vanilla JS. Fully accessible with WCAG 2.1 AA compliance." />
+    <meta name="keywords"
+          content="bootstrap 5, bootstrap, bootstrap 5 admin dashboard, bootstrap 5 dashboard, bootstrap 5 charts, bootstrap 5 calendar, bootstrap 5 datepicker, bootstrap 5 tables, bootstrap 5 datatable, vanilla js datatable, colorlibhq, colorlibhq dashboard, colorlibhq admin dashboard, accessible admin panel, WCAG compliant" />
+
+    <meta name="supported-color-schemes" content="light dark" />
+
+    <!-- ============================================ -->
+    <!-- STYLES - Loaded in _Styles.cshtml partial    -->
+    <!-- ============================================ -->
+    <partial name="_Styles" />
+
+    @await RenderSectionAsync("Styles", required: false)
+    <style>
+            .skip-links{
+                display: none !important;
+            }
+    </style>
+</head>
+
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+
+    @if (User.Identity.IsAuthenticated)
+        {
+        <!-- Shared Calendar -->
+        <div style="position:relative;float:left; margin-top: 5px">
+            @await Component.InvokeAsync(
+                "SharedCalendar",
+                new { date = currentPlanDate })
+        </div>
+        }
+      
+
+    <!-- App Wrapper -->
+    <div class="app-wrapper">
+        <!-- Navbar -->
+        <nav class="app-header navbar navbar-expand bg-body border-bottom shadow-sm pe-3 mb-2">
+            <div class="container-fluid d-flex justify-content-between align-items-center gap-3">
+
+                <!-- Brand / Logo -->
+                <div class="d-flex align-items-center gap-2">
+                    <div class="brand-icon d-none d-sm-flex align-items-center justify-content-center rounded-circle bg-primary text-white">
+                        <i class="fa-solid fa-clipboard-list"></i>
+                    </div>
+                    <div class="brand-text">
+                        <div class="fw-bold fs-5 text-primary lh-1">
+                            منظومة الإلتزامات
+                        </div>
+                        <small class="d-none d-md-block" style="font-size:0.6rem;letter-spacing:0.3px;opacity:0.7;display:block;margin-top:-2px;">
+                            جهاز الخدمات العامة للقوات المسلحة
+                        </small>
+                    </div>
+                </div>
+
+                <!-- Center: Date Badge -->
+                <div class="d-none d-lg-flex align-items-center gap-4">
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2" style="font-size:0.8rem;">
+                        <i class="fa-regular fa-calendar-check me-1"></i>
+                        @DateTime.Now.ToString("dddd، dd MMMM yyyy", new System.Globalization.CultureInfo("ar-EG")).ToArabic()
+                    </span>
+                </div>
+
+                <!-- Right Side -->
+                <div class="d-flex align-items-center gap-2 gap-sm-3">
+
+                    <!-- Theme Toggle -->
+                    <li class="nav-item dropdown" style="list-style:none;">
+                        <a class="nav-link theme-toggle-btn rounded-circle d-flex align-items-center justify-content-center"
+                           href="#" id="bd-theme" data-bs-toggle="dropdown"
+                           aria-expanded="false" title="تغيير المظهر">
+                            <i class="bi bi-sun-fill theme-icon" data-lte-theme-icon="light"></i>
+                            <i class="bi bi-moon-fill theme-icon d-none" data-lte-theme-icon="dark"></i>
+                            <i class="bi bi-circle-half theme-icon d-none" data-lte-theme-icon="auto"></i>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-2" style="min-width:180px;border-radius:12px;">
+                            <li>
+                                <button class="dropdown-item d-flex align-items-center gap-2 py-2" data-bs-theme-value="light">
+                                    <i class="bi bi-sun-fill text-warning"></i>
+                                    <span class="flex-grow-1">الوضع النهاري</span>
+                                    <i class="bi bi-check-lg text-primary d-none"></i>
+                                </button>
+                            </li>
+                            <li>
+                                <button class="dropdown-item d-flex align-items-center gap-2 py-2" data-bs-theme-value="dark">
+                                    <i class="bi bi-moon-fill text-primary"></i>
+                                    <span class="flex-grow-1">الوضع الليلي</span>
+                                    <i class="bi bi-check-lg text-primary d-none"></i>
+                                </button>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <button class="dropdown-item d-flex align-items-center gap-2 py-2" data-bs-theme-value="auto">
+                                    <i class="bi bi-circle-half text-secondary"></i>
+                                    <span class="flex-grow-1">تلقائي</span>
+                                    <i class="bi bi-check-lg text-primary d-none"></i>
+                                </button>
+                            </li>
+                        </ul>
+                    </li>
+
+                    <!-- Divider -->
+                    <div class="vr d-none d-sm-block" style="height:30px;"></div>
+
+                    <!-- ========================================== -->
+                    <!-- SWAP ORDER BUTTON                          -->
+                    <!-- ========================================== -->
+                    @if (User.IsInRole(DefaultRoles.DailyPlanner) &&
+                        ViewData["CurrentPlanDate"] is DateOnly planDate &&
+                        planDate != default)
+                    {
+                        var planId = ViewBag.CurrentPlanId ?? 0;
+                        var isInsideFirst = ViewBag.IsInsideFirst ?? true;
+
+                        <li class="nav-item" style="list-style:none;">
+                            <button id="swapOrderBtn"
+                                    class="btn btn-sm @(isInsideFirst ? "btn-outline-primary" : "btn-outline-success") rounded-3 d-flex align-items-center gap-1 px-3 py-1 border-1"
+                                    data-planid="@planId"
+                                    data-current="@(isInsideFirst ? "inside" : "outside")"
+                                    style="font-size:0.75rem; transition: all 0.3s ease;"
+                                    title="تبديل ترتيب الالتزامات">
+                                <i class="fa-solid fa-arrows-up-down me-1"></i>
+                                <span id="swapLabel">
+                                    @(isInsideFirst ? "داخلي أولاً" : "خارجي أولاً")
+                                </span>
+                            </button>
+                        </li>
+
+                        <!-- Divider -->
+                        <div class="vr d-none d-sm-block" style="height:30px;"></div>
+                    }
+
+
+                    <!-- ========================================== -->
+                    <!-- DATA MANAGEMENT DROPDOWN (LOOKUPS)         -->
+                    <!-- ========================================== -->
+                    <li class="nav-item dropdown" style="list-style:none;">
+                        <a class="nav-link dropdown-toggle d-flex align-items-center gap-1 px-2"
+                           href="#" data-bs-toggle="dropdown"
+                           aria-expanded="false"
+                           title="إدارة البيانات"
+                           style="color:var(--text);font-weight:500;font-size:0.85rem;">
+                            <i class="fa-solid fa-database" style="font-size:0.95rem;"></i>
+                            <span class="d-none d-md-inline">إدارة البيانات</span>
+                            <i class="fa-solid fa-chevron-down text-muted" style="font-size:0.6rem;"></i>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-1"
+                            style="min-width:200px;border-radius:10px;padding:0.3rem 0;">
+
+                            <!-- Section Header -->
+                            <li class="dropdown-header text-muted px-3 py-1" style="font-size:0.7rem;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;">
+                                <i class="fa-regular fa-gear me-1"></i>
+                                إدارة البيانات
+                            </li>
+
+                            <li><hr class="dropdown-divider my-0"></li>
+
+                            <!-- Officers -->
+                            <li>
+                                <a asp-area="Admin" asp-controller="Officers" asp-action="Index"
+                                   class="dropdown-item d-flex align-items-center gap-3 py-2">
+                                    <i class="fa-solid fa-user-tie text-primary" style="width:20px;font-size:0.9rem;"></i>
+                                    <span>الضباط</span>
+                                    <i class="fa-regular fa-chevron-left text-muted me-auto" style="font-size:0.55rem;"></i>
+                                </a>
+                            </li>
+
+                            <!-- Places -->
+                            <li>
+                                <a asp-area="Admin" asp-controller="Places" asp-action="Index"
+                                   class="dropdown-item d-flex align-items-center gap-3 py-2">
+                                    <i class="fa-solid fa-location-dot text-success" style="width:20px;font-size:0.9rem;"></i>
+                                    <span>الأماكن</span>
+                                    <i class="fa-regular fa-chevron-left text-muted me-auto" style="font-size:0.55rem;"></i>
+                                </a>
+                            </li>
+
+                            <!-- Branches -->
+                            <li>
+                                <a asp-area="Admin" asp-controller="Branches" asp-action="Index"
+                                   class="dropdown-item d-flex align-items-center gap-3 py-2">
+                                    <i class="fa-solid fa-code-branch text-info" style="width:20px;font-size:0.9rem;"></i>
+                                    <span>الفروع</span>
+                                    <i class="fa-regular fa-chevron-left text-muted me-auto" style="font-size:0.55rem;"></i>
+                                </a>
+                            </li>
+
+                            <!-- Commitment Types -->
+                            <li>
+                                <a asp-area="Admin" asp-controller="CommitmentTypes" asp-action="Index"
+                                   class="dropdown-item d-flex align-items-center gap-3 py-2">
+                                    <i class="fa-solid fa-tags text-warning" style="width:20px;font-size:0.9rem;"></i>
+                                    <span>أنواع الإلتزامات</span>
+                                    <i class="fa-regular fa-chevron-left text-muted me-auto" style="font-size:0.55rem;"></i>
+                                </a>
+                            </li>
+
+                           
+
+                            <!-- Divider -->
+                            <li><hr class="dropdown-divider my-0"></li>
+
+                         
+
+                          
+                        </ul>
+                    </li>
+
+                    <!-- Divider -->
+                    <div class="vr d-none d-sm-block" style="height:30px;"></div>
+
+                    <!-- User Profile -->
+                    <li class="nav-item dropdown user-menu" style="list-style:none;">
+                        <a href="#" class="nav-link dropdown-toggle d-flex align-items-center gap-2 p-0"
+                           data-bs-toggle="dropdown" aria-expanded="false">
+                            <div class="user-avatar-wrapper position-relative">
+                                <img src="~/Uploads/Website/logo.png"
+                                     class="user-avatar rounded-circle object-fit-cover border border-2 border-primary-subtle"
+                                     alt="User"
+                                     style="width:38px;height:38px;" />
+                                <span class="status-dot position-absolute bottom-0 end-0 rounded-circle bg-success border border-2 border-white"
+                                      style="width:10px;height:10px;"></span>
+                            </div>
+                            <span class="user-name d-none d-md-inline fw-semibold text-truncate" style="max-width:120px;">
+                                @userFullname
+                            </span>
+                            <i class="fa-solid fa-chevron-down text-muted d-none d-md-inline" style="font-size:0.65rem;"></i>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-end shadow-sm border-0 mt-2"
+                            style="min-width:260px;border-radius:12px;overflow:hidden;">
+
+                            <!-- User Header -->
+                            <li class="user-header bg-primary text-white text-center p-4">
+                                <img src="~/Uploads/Website/logo.png"
+                                     class="rounded-circle shadow-lg mb-3"
+                                     alt="User"
+                                     style="width:64px;height:64px;object-fit:cover;border:3px solid rgba(255,255,255,0.3);" />
+                                <h6 class="mb-1 fw-bold">@userFullname</h6>
+                                <small class="opacity-75">
+                                    <i class="fa-regular fa-building me-1"></i>
+                                    جهاز الخدمات العامة للقوات المسلحة
+                                </small>
+                            </li>
+
+                            <!-- Divider -->
+                            <li><hr class="dropdown-divider my-1"></li>
+
+                            <!-- Menu Items -->
+                            @* <li>
+                                <a asp-area="" asp-controller="Profile" asp-action="Index"
+                                   class="dropdown-item d-flex align-items-center gap-3 py-2">
+                                    <i class="fa-regular fa-user text-primary" style="width:20px;"></i>
+                                    <span>الملف الشخصي</span>
+                                    <i class="fa-regular fa-chevron-left text-muted me-auto" style="font-size:0.6rem;"></i>
+                                </a>
+                            </li>
+                            <li>
+                                <a asp-area="" asp-controller="Profile" asp-action="Settings"
+                                   class="dropdown-item d-flex align-items-center gap-3 py-2">
+                                    <i class="fa-regular fa-gear text-secondary" style="width:20px;"></i>
+                                    <span>الإعدادات</span>
+                                    <i class="fa-regular fa-chevron-left text-muted me-auto" style="font-size:0.6rem;"></i>
+                                </a>
+                            </li>
+
+                            <!-- Divider -->
+                            <li><hr class="dropdown-divider my-1"></li> *@
+
+                            <!-- Logout -->
+                            <li>
+                                <a asp-area="" asp-controller="Auth" asp-action="Logout"
+                                   class="dropdown-item d-flex align-items-center gap-3 py-2 text-danger">
+                                    <i class="fa-solid fa-right-from-bracket" style="width:20px;"></i>
+                                    <span>تسجيل الخروج</span>
+                                    <i class="fa-regular fa-chevron-left text-danger me-auto" style="font-size:0.6rem;"></i>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                </div>
+            </div>
+        </nav>
+        <!-- Main Content -->
+        <main class="app-main">
+            <div class="app-content">
+                <div class="container-fluid">
+                    @RenderBody()
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <partial name="_Footer" />
+    </div>
+
+    <!-- ============================================ -->
+    <!-- SCRIPTS - Loaded in _Scripts.cshtml partial  -->
+    <!-- ============================================ -->
+    <partial name="_Scripts" />
+
+
+    <!-- Swap Order Button Script -->
+    <script>
+            $(document).ready(function() {
+                // ============================================================
+                // SWAP ORDER BUTTON
+                // ============================================================
+                $("#swapOrderBtn").on("click", function() {
+                    const btn = $(this);
+                    const planId = btn.data("planid");
+
+                    if (!planId || planId === 0) {
+                        toastr.warning("يرجى حفظ الخطة أولاً");
+                        return;
+                    }
+
+                    // Show loading state
+                    btn.prop("disabled", true);
+                    btn.html('<i class="fa-solid fa-spinner fa-spin me-1"></i> جاري التبديل...');
+
+                    $.ajax({
+                        url: "/DailyPlan/ToggleInsideFirst",
+                        type: "POST",
+                        data: { planId: planId },
+                        success: function(response) {
+                            if (response.success) {
+                                // Update button state
+                                const isInsideFirst = response.isInsideFirst;
+                                btn.data("current", isInsideFirst ? "inside" : "outside");
+
+                                // Update button appearance
+                                if (isInsideFirst) {
+                                    btn.removeClass("btn-outline-success").addClass("btn-outline-primary");
+                                    btn.find("#swapLabel").text("داخلي أولاً");
+                                } else {
+                                    btn.removeClass("btn-outline-primary").addClass("btn-outline-success");
+                                    btn.find("#swapLabel").text("خارجي أولاً");
+                                }
+
+                                toastr.success("تم تبديل ترتيب الالتزامات بنجاح");
+
+                                // Refresh the page to show new order
+                                setTimeout(function() {
+                                    location.reload();
+                                }, 500);
+                            } else {
+                                toastr.error(response.message || "حدث خطأ أثناء التبديل");
+                                btn.html('<i class="fa-solid fa-arrows-up-down me-1"></i> <span id="swapLabel">' +
+                                        (btn.data("current") === "inside" ? "داخلي أولاً" : "خارجي أولاً") +
+                                        '</span>');
+                            }
+                        },
+                        error: function(xhr) {
+                            console.error("Error toggling order:", xhr);
+                            toastr.error("حدث خطأ أثناء التبديل");
+                            btn.html('<i class="fa-solid fa-arrows-up-down me-1"></i> <span id="swapLabel">' +
+                                    (btn.data("current") === "inside" ? "داخلي أولاً" : "خارجي أولاً") +
+                                    '</span>');
+                        },
+                        complete: function() {
+                            btn.prop("disabled", false);
+                        }
+                    });
+                });
+            });
+    </script>
+    <!-- ============================================ -->
+    <!-- SECTION SCRIPTS                              -->
+    <!-- ============================================ -->
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

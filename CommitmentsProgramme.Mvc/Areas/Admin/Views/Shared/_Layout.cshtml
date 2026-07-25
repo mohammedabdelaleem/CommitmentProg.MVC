@@ -1,0 +1,139 @@
+﻿@{
+    var userFullname = User.FindFirst(SharedData.CustomeClaims.FullName)?.Value;
+}
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+    <meta name="color-scheme" content="light dark" />
+    <title>@(ViewData["Title"] ?? "لوحة التحكم")</title>
+
+    
+    <!-- Admin Custom Styles -->
+    <partial name="_AdminStyles" />
+
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+
+<body class="hold-transition sidebar-mini layout-fixed sidebar-expand-lg">
+    <div class="app-wrapper">
+        <!-- Header -->
+        <partial name="_AdminHeader" />
+
+        <!-- Sidebar -->
+        <partial name="_AdminSidebar" />
+
+        <!-- Main Content -->
+        <main class="app-main">
+            <div class="app-content-header">
+                <div class="container-fluid">
+                    <h4 class="fw-bold mb-0 text-primary" id="control-panal-main-title">
+                        <i class="bi bi-grid-3x3-gap-fill me-1"></i>
+                        @(ViewData["Title"] ?? "لوحة التحكم")
+                    </h4>
+                </div>
+            </div>
+            <div class="app-content">
+                <div class="container-fluid">
+                    @RenderBody()
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <partial name="_AdminFooter" />
+    </div>
+
+    <!-- Scripts -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/externalfiles/toastr.min.js"></script>
+    <script src="~/js/externalfiles/sweetalert2.all.min.js"></script>
+
+    <!-- DataTables -->
+    <script src="https://cdn.datatables.net/2.3.2/js/dataTables.js"></script>
+    <script src="https://cdn.datatables.net/2.3.2/js/dataTables.bootstrap5.js"></script>
+    <script src="https://cdn.datatables.net/responsive/3.0.7/js/dataTables.responsive.js"></script>
+    <script src="https://cdn.datatables.net/responsive/3.0.7/js/responsive.bootstrap5.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.2.5/js/dataTables.buttons.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.2.5/js/buttons.bootstrap5.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/pdfmake.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/vfs_fonts.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.2.5/js/buttons.html5.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.2.5/js/buttons.print.min.js"></script>
+
+    <script src="~/js/datatables.js"></script>
+    <script src="~/Admin/js/adminlte.js" asp-append-version="true"></script>
+    <script src="~/js/dashboard.js"></script>
+
+    <!-- Admin Theme Toggle -->
+    <script>
+        (() => {
+        'use strict';
+
+        const STORAGE_KEY = 'lte-theme';
+
+        const getStoredTheme = () => localStorage.getItem(STORAGE_KEY);
+        const setStoredTheme = (theme) => localStorage.setItem(STORAGE_KEY, theme);
+
+        const prefersDark = () => globalThis.matchMedia('(prefers-color-scheme: dark)').matches;
+
+        const getPreferredTheme = () => {
+        const stored = getStoredTheme();
+        if (stored) return stored;
+        return prefersDark() ? 'dark' : 'light';
+        };
+
+        const setTheme = (theme) => {
+        const resolved = theme === 'auto' ? (prefersDark() ? 'dark' : 'light') : theme;
+        document.documentElement.setAttribute('data-bs-theme', resolved);
+        };
+
+        setTheme(getPreferredTheme());
+
+        const showActiveTheme = (theme) => {
+        document.querySelectorAll('[data-bs-theme-value]').forEach((el) => {
+        el.classList.remove('active');
+        el.setAttribute('aria-pressed', 'false');
+        const check = el.querySelector('.bi-check-lg');
+        if (check) check.classList.add('d-none');
+        });
+        const active = document.querySelector(`[data-bs-theme-value="${theme}"]`);
+        if (active) {
+        active.classList.add('active');
+        active.setAttribute('aria-pressed', 'true');
+        const check = active.querySelector('.bi-check-lg');
+        if (check) check.classList.remove('d-none');
+        }
+        document.querySelectorAll('[data-lte-theme-icon]').forEach((icon) => {
+        icon.classList.toggle('d-none', icon.dataset.lteThemeIcon !== theme);
+        });
+        };
+
+        globalThis.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+        const stored = getStoredTheme();
+        if (!stored || stored === 'auto') setTheme(getPreferredTheme());
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+        showActiveTheme(getPreferredTheme());
+        document.querySelectorAll('[data-bs-theme-value]').forEach((toggle) => {
+        toggle.addEventListener('click', () => {
+        const theme = toggle.getAttribute('data-bs-theme-value');
+        setStoredTheme(theme);
+        setTheme(theme);
+        showActiveTheme(theme);
+        });
+        });
+        });
+        })();
+    </script>
+
+    <partial name="_Toaster" />
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

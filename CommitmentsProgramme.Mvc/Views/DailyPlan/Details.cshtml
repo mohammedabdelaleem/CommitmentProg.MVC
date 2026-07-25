@@ -1,0 +1,206 @@
+﻿@model DailyPlanDetailsVm
+
+@{
+    ViewData["Title"] = $"خطة يومية - {Model.PlanDate:yyyy-MM-dd}";
+
+    // Helper to order commitments based on IsInsideFirst
+    List<CommitmentVm> GetOrderedInside()
+    {
+        return Model.InsideCommitments.OrderBy(x => x.Priority).ThenBy(x => x.Time).ToList();
+    }
+
+    List<CommitmentVm> GetOrderedOutside()
+    {
+        return Model.OutsideCommitments.OrderBy(x => x.Priority).ThenBy(x => x.Time).ToList();
+    }
+
+    // Determine display order
+    bool showInsideFirst = Model.IsInsideFirst;
+    var insideCommitments = GetOrderedInside();
+    var outsideCommitments = GetOrderedOutside();
+
+    string FormatDateWithArabicNumbers(DateOnly date)
+    {
+        var culture = new System.Globalization.CultureInfo("ar-EG");
+        var dateTime = new DateTime(date.Year, date.Month, date.Day);
+        var formatted = dateTime.ToString("dddd، dd MMMM yyyy", culture);
+        return formatted.ToArabic();
+    }
+}
+
+<div class="container-fluid py-2">
+    @if (Model.Id == 0)
+    {
+        <div class="alert alert-warning text-center py-2">
+            <div class="d-flex flex-column align-items-center gap-1">
+                <i class="fa-regular fa-calendar-xmark fa-2x text-warning"></i>
+                <h6 class="mb-0">لا توجد خطة يومية لهذا التاريخ</h6>
+                <p class="text-muted mb-0 small">@FormatDateWithArabicNumbers(Model.PlanDate)</p>
+                <a class="btn btn-primary btn-sm mt-1" asp-action="Create" asp-route-date="@Model.PlanDate">
+                    <i class="fa-solid fa-plus me-1"></i> إنشاء خطة جديدة
+                </a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <!-- Page Header -->
+        <div class="d-flex justify-content-between align-items-center mb-2 pb-1 border-bottom flex-wrap gap-1">
+            <div>
+                <h6 class="mb-0 text-primary">
+                    <i class="fa-regular fa-calendar-check me-1"></i>
+                    الخطة اليومية
+                    <small class="text-muted me-2" style="font-size:0.7rem;">
+                        <i class="fa-regular fa-calendar me-1"></i>
+                        @FormatDateWithArabicNumbers(Model.PlanDate)
+                    </small>
+                </h6>
+            </div>
+            <div class="d-flex gap-1">
+                <a asp-action="Index" class="btn btn-sm btn-outline-secondary" title="رجوع">
+                    <i class="fa-solid fa-arrow-right me-1"></i> رجوع
+                </a>
+                <a asp-action="Create" asp-route-id="@Model.Id" class="btn btn-sm btn-primary" title="تعديل">
+                    <i class="fa-solid fa-pen-to-square me-1"></i> تعديل
+                </a>
+                <a asp-action="Print" asp-route-id="@Model.Id" class="btn btn-sm btn-success" title="طباعة">
+                    <i class="fa-solid fa-print me-1"></i> طباعة
+                </a>
+            </div>
+        </div>
+
+        <!-- Commitments Section - Ordered dynamically -->
+        @if (showInsideFirst)
+        {
+            <!-- Inside Commitments FIRST -->
+            <div class="card shadow-sm mb-2">
+                <div class="card-header bg-primary text-white py-1 d-flex justify-content-between align-items-center">
+                    <span style="font-size:0.75rem;"><i class="fa-solid fa-building me-1"></i>الالتزامات الداخلية</span>
+                    <span class="badge bg-light text-primary" style="font-size:0.6rem;padding:0 6px;">@insideCommitments.Count.ToString().ToArabic()</span>
+                </div>
+                <div class="card-body p-0">
+                    @if (insideCommitments.Any())
+                    {
+                        <partial name="_CommitmentTable" model="insideCommitments" />
+                    }
+                    else
+                    {
+                        <div class="text-center text-muted py-2" style="font-size:0.7rem;">
+                            <i class="fa-regular fa-inbox me-1"></i>
+                            <span>لا توجد التزامات داخلية</span>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Outside Commitments SECOND -->
+            <div class="card shadow-sm mb-2">
+                <div class="card-header bg-success text-white py-1 d-flex justify-content-between align-items-center">
+                    <span style="font-size:0.75rem;"><i class="fa-solid fa-truck me-1"></i>الالتزامات الخارجية</span>
+                    <span class="badge bg-light text-success" style="font-size:0.6rem;padding:0 6px;">@outsideCommitments.Count.ToString().ToArabic()</span>
+                </div>
+                <div class="card-body p-0">
+                    @if (outsideCommitments.Any())
+                    {
+                        <partial name="_CommitmentTable" model="outsideCommitments" />
+                    }
+                    else
+                    {
+                        <div class="text-center text-muted py-2" style="font-size:0.7rem;">
+                            <i class="fa-regular fa-inbox me-1"></i>
+                            <span>لا توجد التزامات خارجية</span>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+        else
+        {
+            <!-- Outside Commitments FIRST -->
+            <div class="card shadow-sm mb-2">
+                <div class="card-header bg-success text-white py-1 d-flex justify-content-between align-items-center">
+                    <span style="font-size:0.75rem;"><i class="fa-solid fa-truck me-1"></i>الالتزامات الخارجية</span>
+                    <span class="badge bg-light text-success" style="font-size:0.6rem;padding:0 6px;">@outsideCommitments.Count.ToString().ToArabic()</span>
+                </div>
+                <div class="card-body p-0">
+                    @if (outsideCommitments.Any())
+                    {
+                        <partial name="_CommitmentTable" model="outsideCommitments" />
+                    }
+                    else
+                    {
+                        <div class="text-center text-muted py-2" style="font-size:0.7rem;">
+                            <i class="fa-regular fa-inbox me-1"></i>
+                            <span>لا توجد التزامات خارجية</span>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Inside Commitments SECOND -->
+            <div class="card shadow-sm mb-2">
+                <div class="card-header bg-primary text-white py-1 d-flex justify-content-between align-items-center">
+                    <span style="font-size:0.75rem;"><i class="fa-solid fa-building me-1"></i>الالتزامات الداخلية</span>
+                    <span class="badge bg-light text-primary" style="font-size:0.6rem;padding:0 6px;">@insideCommitments.Count.ToString().ToArabic()</span>
+                </div>
+                <div class="card-body p-0">
+                    @if (insideCommitments.Any())
+                    {
+                        <partial name="_CommitmentTable" model="insideCommitments" />
+                    }
+                    else
+                    {
+                        <div class="text-center text-muted py-2" style="font-size:0.7rem;">
+                            <i class="fa-regular fa-inbox me-1"></i>
+                            <span>لا توجد التزامات داخلية</span>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+
+        <!-- Officers Information - At Bottom -->
+        <div class="row g-2 mt-2">
+            <div class="col-md-6">
+                <div class="card border-primary shadow-sm">
+                    <div class="card-header bg-primary text-white text-center py-1">
+                        <small><i class="fa-solid fa-star me-1"></i>ضابط عظيم</small>
+                    </div>
+                    <div class="card-body py-1 px-2">
+                        <div class="row g-0">
+                            <div class="col-4 text-muted" style="font-size:0.75rem;">الاسم</div>
+                            <div class="col-8 fw-semibold" style="font-size:0.8rem;">@Model.SeniorOfficer.Name</div>
+                            <div class="col-4 text-muted" style="font-size:0.75rem;">رقم الهاتف</div>
+                            <div class="col-8" dir="rtl" style="font-size:0.8rem;">@Model.SeniorOfficer.PhoneNumber.ToArabic()</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card border-success shadow-sm">
+                    <div class="card-header bg-success text-white text-center py-1">
+                        <small><i class="fa-solid fa-clock me-1"></i>ضابط النوبتجية</small>
+                    </div>
+                    <div class="card-body py-1 px-2">
+                        <div class="row g-0">
+                            <div class="col-4 text-muted" style="font-size:0.75rem;">الاسم</div>
+                            <div class="col-8 fw-semibold" style="font-size:0.8rem;">@Model.DutyOfficer.Name</div>
+                            <div class="col-4 text-muted" style="font-size:0.75rem;">رقم الهاتف</div>
+                            <div class="col-8" dir="rtl" style="font-size:0.8rem;">@Model.DutyOfficer.PhoneNumber.ToArabic()</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        $(function(){
+            if (typeof loadMiniCalendar === 'function') {
+                loadMiniCalendar();
+            }
+        });
+    </script>
+}

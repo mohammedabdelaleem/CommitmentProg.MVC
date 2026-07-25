@@ -1,0 +1,634 @@
+﻿/*==========================================================
+    MINI CALENDAR - COMPRESSED HEIGHT WITH FULL VISIBILITY
+==========================================================*/
+
+/* Calendar Container */
+#calendar {
+  width: 300px;
+  height: auto;
+  min-height: 220px;
+  background: var(--surface);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+  #calendar:hover {
+    border-color: var(--primary);
+    box-shadow: var(--shadow);
+  }
+
+/* FullCalendar Overrides */
+.fc {
+  direction: rtl;
+}
+
+  .fc .fc-toolbar {
+    display: none;
+  }
+
+.fc-theme-standard td,
+.fc-theme-standard th {
+  border: 1px solid var(--border);
+}
+
+.fc-theme-standard {
+  border: none;
+}
+
+/* Fix: Don't break FullCalendar's layout */
+.fc-scrollgrid {
+  border-collapse: collapse !important;
+  width: 100% !important;
+}
+
+.fc-scrollgrid-section-body {
+  height: auto !important;
+}
+
+/* Week Header - Reduced Height */
+.fc-col-header-cell {
+  background: var(--surface-alt);
+  height: 22px !important;
+  padding: 0 !important;
+}
+
+.fc-col-header-cell-cushion {
+  color: var(--text-muted);
+  font-size: 9px;
+  text-decoration: none;
+  font-weight: 600;
+  padding: 0 !important;
+}
+
+/* Day Cells - Reduced Height */
+.fc-daygrid-day {
+  cursor: pointer;
+  transition: background 0.2s ease;
+  padding: 0 !important;
+}
+
+.fc-daygrid-day-frame {
+  margin: 2px auto;
+  border-radius: 50% !important;
+  width: 28px;
+  height: 28px;
+  min-height: 0 !important;
+  transition: all 0.2s ease;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+  .fc-daygrid-day-frame:hover {
+    background: var(--surface-hover);
+    transform: scale(1.05);
+  }
+
+/* Day Number - Smaller */
+.fc-daygrid-day-number {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.7rem;
+  transition: color 0.2s ease;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* Ensure rows have proper height */
+.fc-scrollgrid-sync-table tbody tr {
+  height: 32px !important;
+}
+
+/* ===========================================================
+    TODAY - GOLD BACKGROUND
+=========================================================== */
+
+.fc-day-today {
+  background: transparent !important;
+}
+
+  .fc-day-today .fc-daygrid-day-frame {
+    background: #ffc107 !important;
+    border: 2px solid #ffca2c !important;
+    border-radius: 50% !important;
+    box-shadow: 0 0 14px rgba(255, 193, 7, 0.3);
+    width: 30px;
+    height: 30px;
+  }
+
+    .fc-day-today .fc-daygrid-day-frame:hover {
+      background: #ffca2c !important;
+      box-shadow: 0 0 20px rgba(255, 193, 7, 0.5);
+    }
+
+  .fc-day-today .fc-daygrid-day-number {
+    color: #212529 !important;
+    font-weight: 900;
+  }
+
+/* ===========================================================
+    TARGET DAY - CRIMSON (SELECTED DAY)
+=========================================================== */
+
+.fc-daygrid-day-frame.selected-day {
+  background: #DC143C !important;
+  border: 2px solid #ff6b6b !important;
+  border-radius: 50% !important;
+  box-shadow: 0 0 16px rgba(220, 20, 60, 0.4) !important;
+  transform: scale(1.05);
+  width: 32px;
+  height: 32px;
+}
+
+  .fc-daygrid-day-frame.selected-day:hover {
+    background: #b01030 !important;
+    box-shadow: 0 0 24px rgba(220, 20, 60, 0.6) !important;
+  }
+
+  .fc-daygrid-day-frame.selected-day .fc-daygrid-day-number {
+    color: #ffffff !important;
+    font-weight: 900;
+  }
+
+/* ===========================================================
+    TODAY + TARGET DAY
+=========================================================== */
+
+.fc-day-today .fc-daygrid-day-frame.selected-day {
+  background: #DC143C !important;
+  border: 2px solid #ffc107 !important;
+  box-shadow: 0 0 20px rgba(220, 20, 60, 0.5) !important;
+  width: 32px;
+  height: 32px;
+}
+
+  .fc-day-today .fc-daygrid-day-frame.selected-day:hover {
+    background: #b01030 !important;
+    box-shadow: 0 0 28px rgba(220, 20, 60, 0.7) !important;
+  }
+
+  .fc-day-today .fc-daygrid-day-frame.selected-day .fc-daygrid-day-number {
+    color: #ffffff !important;
+  }
+
+/* ===========================================================
+    DAYS WITH PLANS - ROYALBLUE
+=========================================================== */
+
+.fc-daygrid-day-frame.has-plan {
+  background: #4169E1 !important;
+  border-radius: 50% !important;
+  border: 1px solid #4a7af5;
+  box-shadow: 0 2px 6px rgba(65, 105, 225, 0.3);
+  width: 30px;
+  height: 30px;
+}
+
+  .fc-daygrid-day-frame.has-plan:hover {
+    background: #2a5ad8 !important;
+    box-shadow: 0 4px 10px rgba(65, 105, 225, 0.5);
+  }
+
+  .fc-daygrid-day-frame.has-plan .fc-daygrid-day-number {
+    color: #ffffff !important;
+    font-weight: 700;
+  }
+
+/* ===========================================================
+    TODAY + HAS PLAN
+=========================================================== */
+
+.fc-day-today .fc-daygrid-day-frame.has-plan {
+  background: #ffc107 !important;
+  border: 2px solid #ffca2c !important;
+  box-shadow: 0 0 14px rgba(255, 193, 7, 0.3);
+}
+
+  .fc-day-today .fc-daygrid-day-frame.has-plan .fc-daygrid-day-number {
+    color: #212529 !important;
+    font-weight: 900;
+  }
+
+/* ===========================================================
+    SELECTED DAY + HAS PLAN
+=========================================================== */
+
+.fc-daygrid-day-frame.selected-day.has-plan {
+  background: #DC143C !important;
+  border: 2px solid #ff6b6b !important;
+  box-shadow: 0 0 16px rgba(220, 20, 60, 0.4) !important;
+}
+
+  .fc-daygrid-day-frame.selected-day.has-plan .fc-daygrid-day-number {
+    color: #ffffff !important;
+    font-weight: 900;
+  }
+
+/* ===========================================================
+    TODAY + SELECTED + HAS PLAN
+=========================================================== */
+
+.fc-day-today .fc-daygrid-day-frame.selected-day.has-plan {
+  background: #DC143C !important;
+  border: 2px solid #ffc107 !important;
+  box-shadow: 0 0 20px rgba(220, 20, 60, 0.5) !important;
+}
+
+/* ===========================================================
+    HIDE EVENT ELEMENTS
+=========================================================== */
+
+.fc-scroller {
+  overflow: hidden !important;
+}
+
+.fc .fc-daygrid-day-events {
+  margin-top: 0px;
+  display: none !important;
+}
+
+.fc-daygrid-day-events {
+  margin-top: 0px;
+  display: none !important;
+}
+
+.fc-daygrid-day-frame {
+  min-height: 0 !important;
+}
+
+.fc-daygrid-event-harness,
+.fc-daygrid-event,
+.fc-daygrid-day-bottom,
+.fc-event {
+  display: none !important;
+}
+
+/* ===========================================================
+    RESPONSIVE CALENDAR
+=========================================================== */
+
+@media (max-width: 768px) {
+  #calendar {
+    width: 100%;
+    min-height: 200px;
+  }
+
+  .fc-daygrid-day-frame {
+    width: 26px;
+    height: 26px;
+    margin: 2px;
+  }
+
+  .fc-daygrid-day-number {
+    font-size: 0.65rem;
+  }
+
+  .fc-col-header-cell-cushion {
+    font-size: 9px;
+  }
+
+  .fc-day-today .fc-daygrid-day-frame {
+    width: 28px;
+    height: 28px;
+  }
+
+  .fc-daygrid-day-frame.selected-day {
+    width: 30px;
+    height: 30px;
+  }
+
+  .fc-daygrid-day-frame.has-plan {
+    width: 28px;
+    height: 28px;
+  }
+
+  .fc-scrollgrid-sync-table tbody tr {
+    height: 30px !important;
+  }
+}
+
+@media (max-width: 576px) {
+  #calendar {
+    min-height: 180px;
+  }
+
+  .fc-daygrid-day-frame {
+    width: 24px;
+    height: 24px;
+    margin: 1px;
+  }
+
+  .fc-daygrid-day-number {
+    font-size: 0.6rem;
+  }
+
+  .fc-col-header-cell-cushion {
+    font-size: 8px;
+  }
+
+  .fc-day-today .fc-daygrid-day-frame {
+    width: 26px;
+    height: 26px;
+  }
+
+  .fc-daygrid-day-frame.selected-day {
+    width: 28px;
+    height: 28px;
+    border-width: 2px !important;
+  }
+
+  .fc-daygrid-day-frame.has-plan {
+    width: 26px;
+    height: 26px;
+  }
+
+  .fc-scrollgrid-sync-table tbody tr {
+    height: 28px !important;
+  }
+}
+
+/* ===========================================================
+    DARK MODE OVERRIDES
+=========================================================== */
+
+[data-bs-theme="dark"] #calendar {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+[data-bs-theme="dark"] .fc-theme-standard td,
+[data-bs-theme="dark"] .fc-theme-standard th {
+  border-color: var(--border);
+}
+
+[data-bs-theme="dark"] .fc-col-header-cell {
+  background: var(--surface-alt);
+}
+
+[data-bs-theme="dark"] .fc-daygrid-day-number {
+  color: var(--text);
+}
+
+[data-bs-theme="dark"] .fc-day-today .fc-daygrid-day-frame {
+  background: #ffc107 !important;
+  border-color: #ffca2c !important;
+}
+
+[data-bs-theme="dark"] .fc-daygrid-day-frame.selected-day {
+  background: #DC143C !important;
+  border-color: #ff6b6b !important;
+}
+
+[data-bs-theme="dark"] .fc-day-today .fc-daygrid-day-frame.selected-day {
+  background: #DC143C !important;
+  border-color: #ffc107 !important;
+}
+
+[data-bs-theme="dark"] .fc-daygrid-day-frame.has-plan {
+  background: #4169E1 !important;
+  border-color: #4a7af5;
+}
+
+  [data-bs-theme="dark"] .fc-daygrid-day-frame.has-plan .fc-daygrid-day-number {
+    color: #ffffff !important;
+  }
+
+[data-bs-theme="dark"] .fc-day-today .fc-daygrid-day-frame.has-plan {
+  background: #ffc107 !important;
+  border-color: #ffca2c !important;
+}
+
+  [data-bs-theme="dark"] .fc-day-today .fc-daygrid-day-frame.has-plan .fc-daygrid-day-number {
+    color: #212529 !important;
+  }
+
+[data-bs-theme="dark"] .fc-daygrid-day-frame.selected-day.has-plan {
+  background: #DC143C !important;
+  border-color: #ff6b6b !important;
+}
+
+[data-bs-theme="dark"] .fc-day-today .fc-daygrid-day-frame.selected-day.has-plan {
+  background: #DC143C !important;
+  border-color: #ffc107 !important;
+}
+
+/* ===========================================================
+    TOOLBAR STYLES - COMPRESSED WITH WIDER TODAY BUTTON
+=========================================================== */
+
+.mini-calendar-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-bottom: 8px;
+  padding: 0 4px;
+}
+
+  .mini-calendar-toolbar button {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border-radius: 50%;
+    border: none;
+    background: var(--surface-alt);
+    color: var(--text);
+    transition: all 0.25s ease;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+  }
+
+    .mini-calendar-toolbar button:hover {
+      background: var(--primary);
+      color: #fff;
+      transform: translateY(-1px);
+      box-shadow: 0 2px 8px rgba(var(--primary-rgb), 0.25);
+    }
+
+    .mini-calendar-toolbar button:active {
+      transform: translateY(0);
+    }
+
+/* TODAY Button - Wider */
+#btnToday {
+  width: auto !important;
+  min-width: 60px;
+  padding: 0 16px !important;
+  background: var(--primary);
+  color: white;
+  font-weight: 600;
+  font-size: 0.75rem;
+  border-radius: 20px;
+}
+
+  #btnToday:hover {
+    background: var(--primary-light);
+    transform: translateY(-1px);
+  }
+
+.mini-calendar-selectors {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+  .mini-calendar-selectors select {
+    width: 80px;
+    height: 30px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 0 6px;
+    font-size: 0.7rem;
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+  }
+
+    .mini-calendar-selectors select:hover {
+      border-color: var(--primary);
+    }
+
+    .mini-calendar-selectors select:focus {
+      border-color: var(--primary);
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(var(--primary-rgb), 0.15);
+    }
+
+/* ===========================================================
+    CALENDAR CONTAINER IN SIDEBAR - COMPRESSED
+=========================================================== */
+
+.main-sidebar-calender #calendar {
+  max-width: 100%;
+  margin: 0 auto;
+  border: none;
+  border-radius: var(--radius);
+  box-shadow: none;
+  background: transparent;
+  min-height: 190px;
+}
+
+.main-sidebar-calender .fc .fc-daygrid-day-frame {
+  margin: 2px auto;
+  border-radius: 50% !important;
+  width: 24px;
+  height: 24px;
+  min-height: 0 !important;
+}
+
+.main-sidebar-calender .fc-daygrid-day-number {
+  font-size: 0.6rem;
+}
+
+.main-sidebar-calender .fc-col-header-cell {
+  height: 20px !important;
+}
+
+.main-sidebar-calender .fc-col-header-cell-cushion {
+  font-size: 8px;
+}
+
+.main-sidebar-calender .fc-day-today .fc-daygrid-day-frame {
+  width: 26px;
+  height: 26px;
+}
+
+.main-sidebar-calender .fc-daygrid-day-frame.selected-day {
+  width: 28px;
+  height: 28px;
+}
+
+.main-sidebar-calender .fc-daygrid-day-frame.has-plan {
+  width: 26px;
+  height: 26px;
+}
+
+.main-sidebar-calender .fc-scrollgrid-sync-table tbody tr {
+  height: 28px !important;
+}
+
+.main-sidebar-calender .mini-calendar-toolbar button {
+  width: 26px;
+  height: 26px;
+  font-size: 0.6rem;
+}
+
+.main-sidebar-calender .mini-calendar-toolbar select {
+  height: 26px;
+  font-size: 0.6rem;
+  width: 65px;
+}
+
+.main-sidebar-calender .mini-calendar-toolbar {
+  gap: 3px;
+  margin-bottom: 6px;
+}
+
+.main-sidebar-calender #btnToday {
+  min-width: 50px;
+  padding: 0 12px !important;
+  font-size: 0.65rem;
+}
+
+.main-sidebar-calender .mini-calendar-selectors {
+  gap: 3px;
+  margin-bottom: 6px;
+}
+
+/* ===========================================================
+    PRINT STYLES
+=========================================================== */
+
+@media print {
+  #calendar {
+    border: 1px solid #ddd !important;
+    box-shadow: none !important;
+    min-height: auto !important;
+  }
+
+  .fc-day-today .fc-daygrid-day-frame {
+    background: #ffc107 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .fc-daygrid-day-frame.selected-day {
+    background: #DC143C !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+    .fc-daygrid-day-frame.selected-day .fc-daygrid-day-number {
+      color: #ffffff !important;
+    }
+
+  .fc-daygrid-day-frame.has-plan {
+    background: #4169E1 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+    .fc-daygrid-day-frame.has-plan .fc-daygrid-day-number {
+      color: #ffffff !important;
+    }
+
+  .mini-calendar-toolbar,
+  .mini-calendar-selectors {
+    display: none !important;
+  }
+}

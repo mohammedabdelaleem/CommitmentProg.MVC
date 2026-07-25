@@ -1,0 +1,483 @@
+﻿@using System.Text.Json
+
+<script>
+    let commitments = [];
+    let editIndex = -1;
+    let modal;
+
+    // ============================================================
+    // Helper: Convert to Arabic numbers
+    // ============================================================
+    function toArabicNumber(num) {
+        const arabicDigits = '٠١٢٣٤٥٦٧٨٩';
+        return num.toString().replace(/\d/g, d => arabicDigits[parseInt(d)]);
+    }
+
+    $(document).ready(function () {
+        // =====================
+        // BOOTSTRAP MODAL
+        // =====================
+        modal = new bootstrap.Modal(document.getElementById("commitmentModal"));
+
+        // =====================
+        // SELECT2 INIT
+        // =====================
+        if ($.fn.select2) {
+            $(".select2").select2({
+                width: "100%",
+                dir: "rtl",
+                dropdownParent: $("#commitmentModal"),
+                placeholder: "اختر...",
+                allowClear: true
+            });
+
+            $(".select2-multiple").select2({
+                width: "100%",
+                dir: "rtl",
+                dropdownParent: $("#commitmentModal"),
+                placeholder: "اختر...",
+                closeOnSelect: false
+            });
+        }
+
+        // =====================
+        // LOAD EDIT DATA
+        // =====================
+        @if (Model.Commitments != null && Model.Commitments.Count > 0)
+        {
+                    <text>
+                                commitments = @Html.Raw(
+                                                                                                        JsonSerializer.Serialize(
+                                                                                                                        Model.Commitments,
+                                                                                                                        new JsonSerializerOptions
+                                                                                                                        {
+                                                                                                                                    PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+                                                                                                                        }
+                                                                                                        )
+                                                                                        );
+                                renderAllTables();
+                    </text>
+        }
+
+        // =====================
+        // OPEN MODAL
+        // =====================
+        $("#btnAddCommitment").on("click", function () {
+            clearModal();
+            editIndex = -1;
+            modal.show();
+        });
+
+        // =====================
+        // VALIDATE COMMITMENT
+        // =====================
+        function validateCommitment() {
+            const validations = [
+                { selector: "#cName", message: "من فضلك أدخل عنوان الالتزام" },
+                { selector: "#cTime", message: "من فضلك اختر وقت الالتزام" },
+                { selector: "#cType", message: "من فضلك اختر نوع الالتزام" },
+                { selector: "#cPriority", message: "من فضلك اختر الأولوية" },
+                { selector: "#cPlace", message: "من فضلك اختر المكان" },
+                { selector: "#cAttendances", message: "من فضلك أدخل الحضور" },
+                { selector: "#cBranches", message: "من فضلك اختر فرعًا واحدًا على الأقل", multi: true }
+            ];
+
+            for (const item of validations) {
+                const value = $(item.selector).val();
+
+                if (item.multi) {
+                    if (!value || value.length === 0) {
+                        toastr.error(item.message);
+                        $(item.selector).focus();
+                        return false;
+                    }
+                } else {
+                    if (!value || (typeof value === "string" && value.trim() === "")) {
+                        toastr.error(item.message);
+                        $(item.selector).focus();
+                        return false;
+                    }
+                }
+            }
+
+            // Validate priority is a number
+            const priority = parseInt($("#cPriority").val());
+            if (isNaN(priority) || priority < 1) {
+                toastr.error("من فضلك أدخل أولوية صحيحة (رقم أكبر من 0)");
+                $("#cPriority").focus();
+                return false;
+            }
+
+            return true;
+        }
+
+        // =====================
+        // SAVE COMMITMENT
+        // =====================
+        $("#btnSaveCommitment").on("click", function () {
+            $("#empty-inside-row").remove();
+            $("#empty-outside-row").remove();
+            $("#empty-commitments-row-create").remove();
+
+            if (!validateCommitment()) return;
+
+            // Get time in 24-hour format (HTML5 time input returns HH:mm)
+            let timeValue = $("#cTime").val() || "";
+            let formattedTime = timeValue;
+            if (timeValue && timeValue.includes(':')) {
+                const parts = timeValue.split(':');
+                if (parts.length === 2) {
+                    const hours = parseInt(parts[0]);
+                    const minutes = parseInt(parts[1]);
+                    if (!isNaN(hours) && !isNaN(minutes) && hours >= 0 && hours <= 23 && minutes >= 0 && minutes <= 59) {
+                        formattedTime = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+                    }
+                }
+            }
+
+            // Get branch IDs from multi-select
+            const branchIds = ($("#cBranches").val() || []).map(Number);
+            const branchNames = $("#cBranches option:selected")
+                .map(function () { return $(this).text().trim(); })
+                .get();
+
+            const commitment = {
+                id: editIndex >= 0 ? commitments[editIndex].id : 0,
+                name: $("#cName").val(),
+                time: formattedTime + ":00", // Store with seconds for database
+                commitmentTypeId: Number($("#cType").val()),
+                commitmentTypeName: $("#cType option:selected").text().trim(),
+                priority: Number($("#cPriority").val()),
+                placeId: Number($("#cPlace").val()),
+                placeName: $("#cPlace option:selected").text().trim(),
+                branchIds: branchIds,
+                branchNames: branchNames,
+                attendances: $("#cAttendances").val() || "",
+                isHiddenFromReport: $("#cHideFromReport").is(":checked")
+            };
+
+            if (editIndex >= 0) {
+                commitments[editIndex] = commitment;
+            } else {
+                commitments.push(commitment);
+            }
+
+            renderAllTables();
+            modal.hide();
+            toastr.success('تم حفظ الالتزام بنجاح');
+        });
+
+        // =====================
+        // DELETE
+        // =====================
+        $(document).on("click", ".delete-btn", function (e) {
+            e.preventDefault();
+            const index = $(this).data("index");
+
+            Swal.fire({
+                title: 'هل أنت متأكد؟',
+                text: 'سيتم حذف هذا الالتزام نهائياً',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'نعم، احذف',
+                cancelButtonText: 'إلغاء'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    commitments.splice(index, 1);
+                    renderAllTables();
+                    toastr.success('تم حذف الالتزام بنجاح');
+                }
+            });
+        });
+
+        // =====================
+        // EDIT
+        // =====================
+        $(document).on("click", ".edit-btn", function (e) {
+            e.preventDefault();
+            editIndex = $(this).data("index");
+            const c = commitments[editIndex];
+
+            $("#cName").val(c.name || '');
+
+            // Set time in 24-hour format for the time input (HH:mm)
+            if (c.time) {
+                let timeForInput = c.time;
+                if (timeForInput.includes(':') && timeForInput.split(':').length >= 2) {
+                    const parts = timeForInput.split(':');
+                    const hours = parseInt(parts[0]);
+                    const minutes = parseInt(parts[1]);
+                    if (!isNaN(hours) && !isNaN(minutes)) {
+                        timeForInput = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+                    }
+                }
+                $("#cTime").val(timeForInput);
+            } else {
+                $("#cTime").val("");
+            }
+
+            $("#cPriority").val(c.priority || '');
+            $("#cHideFromReport").prop("checked", c.isHiddenFromReport || false);
+
+            $("#cType").val(c.commitmentTypeId?.toString() || '').trigger('change');
+            $("#cPlace").val(c.placeId?.toString() || '').trigger('change');
+
+            // Set branches (multi-select)
+            const branchIds = (c.branchIds || []).map(id => id.toString());
+            $("#cBranches").val(branchIds).trigger('change');
+
+            // Set attendances text
+            $("#cAttendances").val(c.attendances || '');
+
+            modal.show();
+        });
+
+        // =====================
+        // TOGGLE HIDE FROM REPORT
+        // =====================
+        $(document).on("change", ".hide-report-switch", function () {
+            const checkbox = $(this);
+            const commitmentId = Number(checkbox.data("commitmentid"));
+            const index = Number(checkbox.data("index"));
+
+            if (commitmentId === 0) {
+                commitments[index].isHiddenFromReport = checkbox.is(":checked");
+                return;
+            }
+
+            $.ajax({
+                url: "/DailyPlan/ToggleHideCommitmentFromReport",
+                type: "POST",
+                data: { commitmentId: commitmentId },
+                success: function (res) {
+                    if (!res.success) {
+                        checkbox.prop("checked", !checkbox.prop("checked"));
+                        toastr.error("حدث خطأ");
+                        return;
+                    }
+                    commitments[index].isHiddenFromReport = res.hidden;
+                    toastr.success(
+                        res.hidden
+                            ? "تم إخفاء الالتزام من التقرير"
+                            : "تم إظهار الالتزام في التقرير"
+                    );
+                },
+                error: function () {
+                    checkbox.prop("checked", !checkbox.prop("checked"));
+                    toastr.error("حدث خطأ");
+                }
+            });
+        });
+
+        // =====================
+        // SUBMIT FORM
+        // =====================
+        $("#dailyPlanForm").on("submit", function () {
+            generateHiddenInputs();
+            return true;
+        });
+
+    }); // END OF $(document).ready
+
+    // =====================
+    // RENDER TABLES
+    // =====================
+    function renderTable(tbodySelector, filter, emptyMessage) {
+        const tbody = $(tbodySelector);
+        tbody.empty();
+        const data = commitments.filter(filter);
+
+        if (data.length === 0) {
+            const rowId = tbodySelector.replace('#', '').replace('Body', '');
+            tbody.append(`
+                <tr id="empty-${rowId}-row">
+                    <td colspan="8" class="text-center text-muted py-2">
+                        <i class="fa-regular fa-inbox me-1"></i>
+                        ${emptyMessage}
+                    </td>
+                </tr>
+            `);
+            return;
+        }
+
+        // Sort by priority then time
+        data.sort((a, b) => {
+            if (a.priority !== b.priority) {
+                return a.priority - b.priority;
+            }
+            if (a.time < b.time) return -1;
+            if (a.time > b.time) return 1;
+            return 0;
+        });
+
+        data.forEach(c => {
+            const index = commitments.indexOf(c);
+            appendRow(tbody, c, index);
+        });
+    }
+
+    function renderAllTables() {
+        renderTable(
+            "#insideCommitmentsBody",
+            c => c.commitmentTypeName === "داخلي",
+            "لا توجد التزامات داخل الوحدة"
+        );
+
+        renderTable(
+            "#outsideCommitmentsBody",
+            c => c.commitmentTypeName === "خارجي",
+            "لا توجد التزامات خارج الوحدة"
+        );
+
+        // Update counts
+        const insideCount = commitments.filter(c => c.commitmentTypeName === "داخلي").length;
+        const outsideCount = commitments.filter(c => c.commitmentTypeName === "خارجي").length;
+
+        if ($("#insideCount").length) $("#insideCount").text(insideCount);
+        if ($("#outsideCount").length) $("#outsideCount").text(outsideCount);
+
+        generateHiddenInputs();
+    }
+
+    // =====================
+    // APPEND ROW - Full commitment name, Arabic time, 24-hour format
+    // =====================
+    function appendRow(tbody, c, index) {
+        // Format time in 24-hour format with Arabic numbers
+        let timeDisplay = '';
+        if (c.time) {
+            if (c.time.includes(':') && c.time.split(':').length >= 2) {
+                const parts = c.time.split(':');
+                const hours = parseInt(parts[0]);
+                const minutes = parseInt(parts[1]);
+                if (!isNaN(hours) && !isNaN(minutes)) {
+                    const timeStr = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+                    timeDisplay = toArabicNumber(timeStr);
+                } else {
+                    timeDisplay = toArabicNumber(c.time.substring(0, 5));
+                }
+            } else {
+                timeDisplay = toArabicNumber(c.time.substring(0, 5));
+            }
+        }
+
+        // FULL NAME - NO TRUNCATION
+        const name = c.name ? c.name.replace(/</g, '&lt;').replace(/>/g, '&gt;') : '';
+        const placeName = c.placeName ? c.placeName.replace(/</g, '&lt;').replace(/>/g, '&gt;') : '';
+
+        // Branches
+        let branchesHtml = '';
+        if (c.branchNames && c.branchNames.length > 0) {
+            branchesHtml = '<div class="d-flex flex-wrap gap-0">';
+            c.branchNames.forEach(branch => {
+                const safeBranch = branch.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                branchesHtml += `<span class="badge bg-info" style="font-size:0.55rem;padding:0.05rem 0.25rem;">${safeBranch}</span>`;
+            });
+            branchesHtml += '</div>';
+        } else {
+            branchesHtml = '<span class="text-muted" style="font-size:0.55rem;">—</span>';
+        }
+
+        // Attendances
+        let attendancesHtml = '';
+        if (c.attendances && c.attendances.trim() !== '') {
+            attendancesHtml = `<div class="attendances-text">${c.attendances.replace(/\n/g, '<br>')}</div>`;
+        } else {
+            attendancesHtml = '<span class="text-muted" style="font-size:0.55rem;">—</span>';
+        }
+
+        tbody.append(`
+            <tr>
+                <td class="text-center fw-bold text-muted" style="font-size:0.7rem;width:25px;">${toArabicNumber(index + 1)}</td>
+                <td style="width:30px;font-size:0.7rem;">${toArabicNumber(c.priority || '')}</td>
+                <td style="width:55px;">
+                    <span class="badge time-badge" style="font-size:0.6rem;padding:0.08rem 0.3rem;min-width:40px;">
+                        ${timeDisplay}
+                    </span>
+                </td>
+                <td style="min-width:150px;max-width:300px;width:auto;">
+                    <div class="commitment-name-wrapper">
+                        <div class="commitment-name" style="font-size:0.75rem;line-height:1.2;max-height:3.6em;overflow:hidden;text-overflow:ellipsis;white-space:normal;word-wrap:break-word;">
+                            ${name}
+                        </div>
+                    </div>
+                </td>
+                <td style="width:80px;">
+                    <span class="badge bg-secondary place-badge" style="font-size:0.6rem;padding:0.08rem 0.3rem;">${placeName}</span>
+                </td>
+                <td style="width:110px;">
+                    ${branchesHtml}
+                </td>
+                <td style="width:110px;">
+                    ${attendancesHtml}
+                </td>
+                <td class="text-center" style="width:70px;">
+                    <div class="d-flex justify-content-center gap-1">
+                        <button type="button" class="btn btn-sm btn-outline-primary edit-btn" data-index="${index}" title="تعديل" style="padding:0.05rem 0.2rem;font-size:0.55rem;min-width:20px;height:20px;">
+                            <i class="fa-solid fa-pen" style="font-size:0.55rem;"></i>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-danger delete-btn" data-index="${index}" title="حذف" style="padding:0.05rem 0.2rem;font-size:0.55rem;min-width:20px;height:20px;">
+                            <i class="fa-solid fa-trash-can" style="font-size:0.55rem;"></i>
+                        </button>
+                        <div class="form-check form-switch m-0">
+                            <input class="form-check-input hide-report-switch" type="checkbox"
+                                   data-index="${index}" data-commitmentid="${c.id || 0}"
+                                   ${c.isHiddenFromReport ? "checked" : ""}
+                                   title="إخفاء من التقرير"
+                                   style="width:1.3rem;height:0.7rem;margin-top:0;cursor:pointer;">
+                        </div>
+                    </div>
+                </td>
+            </tr>
+        `);
+    }
+
+    // =====================
+    // CLEAR MODAL
+    // =====================
+    function clearModal() {
+        $("#cName").val("");
+        $("#cTime").val("");
+        $("#cPriority").val("");
+        $("#cHideFromReport").prop("checked", false);
+        $("#cAttendances").val("");
+
+        if ($.fn.select2) {
+            $("#cType").val(null).trigger("change");
+            $("#cPlace").val(null).trigger("change");
+            $("#cBranches").val([]).trigger("change");
+        } else {
+            $("#cType").val("");
+            $("#cPlace").val("");
+            $("#cBranches").val("");
+        }
+    }
+
+    // =====================
+    // HIDDEN INPUTS
+    // =====================
+    function generateHiddenInputs() {
+        let html = "";
+
+        commitments.forEach((c, i) => {
+            html += `
+                <input type="hidden" name="Commitments[${i}].Id" value="${c.id || 0}" />
+                <input type="hidden" name="Commitments[${i}].Name" value="${c.name || ''}" />
+                <input type="hidden" name="Commitments[${i}].Time" value="${c.time || ''}" />
+                <input type="hidden" name="Commitments[${i}].CommitmentTypeId" value="${c.commitmentTypeId || 0}" />
+                <input type="hidden" name="Commitments[${i}].Priority" value="${c.priority || 0}" />
+                <input type="hidden" name="Commitments[${i}].PlaceId" value="${c.placeId || 0}" />
+                <input type="hidden" name="Commitments[${i}].IsHiddenFromReport" value="${c.isHiddenFromReport || false}" />
+                <input type="hidden" name="Commitments[${i}].Attendances" value="${c.attendances || ''}" />
+            `;
+
+            (c.branchIds || []).forEach(b => {
+                html += `<input type="hidden" name="Commitments[${i}].BranchIds" value="${b}" />`;
+            });
+        });
+
+        $("#hiddenCommitments").html(html);
+    }
+</script>

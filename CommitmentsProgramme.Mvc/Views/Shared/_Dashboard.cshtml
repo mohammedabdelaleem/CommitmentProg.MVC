@@ -1,0 +1,454 @@
+﻿
+@model DashboardVm
+
+@{
+    var fullname = User.GetUserFullname();
+    string ArabicTime(TimeOnly? time)
+    {
+        if (time == null)
+            return "";
+
+        var dt = DateTime.Today.Add(time.Value.ToTimeSpan());
+
+        int hour = dt.Hour % 12;
+
+        if (hour == 0)
+            hour = 12;
+
+        string period = dt.Hour >= 12 ? "م" : "ص";
+
+        return $"{hour:00}:{dt:mm}{period}";
+    }
+
+}
+<div class="container-fluid">
+
+    <div class="row mb-4">
+
+        <div class="col">
+
+            <h2 class="fw-bold">
+                <i class="fa-solid fa-gauge-high text-primary"></i>
+                لوحة التحكم
+            </h2>
+        </div>
+
+    </div>
+    <hr class="my-5" />
+
+    <div class="row mb-3">
+
+        <div class="col">
+
+            @if (!string.IsNullOrWhiteSpace(Model.DashboardActionsPartial))
+            {
+                @await Html.PartialAsync(Model.DashboardActionsPartial)
+            }
+        </div>
+
+    </div>
+
+    <!-- Today -->
+
+    <div class="row g-4">
+
+        <div class="col-lg-6">
+
+            <div class="card shadow-sm h-100">
+
+                <div class="card-header bg-primary text-white">
+
+                    <i class="fa-solid fa-calendar-day"></i>
+
+                    نبطشية اليوم
+
+                </div>
+
+                <div class="card-body">
+
+                    <table class="table table-borderless">
+
+                        <tr>
+
+                            <th>التاريخ</th>
+
+                            <td>@Model.TodayDuty.Date.ToString("dd/MM/yyyy", new CultureInfo("ar-EG")).ToArabic()</td>
+
+                        </tr>
+
+                        <tr>
+
+                            <th>اليوم</th>
+
+                            <td>@Model.TodayDuty.Date.ToString("dddd", new CultureInfo("ar-EG")).ToArabic()</td>
+
+                        </tr>
+
+                        <tr>
+
+                            <th>ضابط عظيم</th>
+
+                            <td>@Model.TodayDuty.SeniorOfficer</td>
+
+                        </tr>
+
+                        <tr>
+
+                            <th>ضابط نوبتجي</th>
+
+                            <td>@Model.TodayDuty.DutyOfficer</td>
+
+                        </tr>
+
+                        <tr>
+
+                            <th>مساعد ضابط نبطشي</th>
+
+                            <td>@Model.TodayDuty.AssistantDutyOfficer</td>
+
+                        </tr>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-6">
+
+            <div class="card shadow-sm h-100">
+
+                <div class="card-header bg-success text-white d-flex justify-content-between">
+
+                    <span>
+
+                        <i class="fa-solid fa-list-check"></i>
+                        خطة اليوم
+
+                    </span>
+
+                    @if (Model.DailyPlan != null)
+                    {
+                        <span class="badge bg-light text-dark">
+
+
+                            @Model.DailyPlan.Date.ToString("dddd", new CultureInfo("ar-EG")).ToArabic()
+
+                            الموافق
+
+                            @Model.DailyPlan.Date.ToString("dd/MM/yyyy", new CultureInfo("ar-EG")).ToArabic()
+
+
+                        </span>
+                    }
+
+                </div>
+
+                <div class="card-body">
+
+                    @if (Model.DailyPlan != null)
+                    {
+
+                        <table class="table table-borderless align-middle">
+
+                            <tbody>
+
+                                <tr>
+
+                                    <th width="40%">
+                                        <i class="fa-solid fa-calendar-days text-primary"></i>
+                                        التاريخ
+                                    </th>
+
+                                    <td>@Model.DailyPlan.Date</td>
+
+                                </tr>
+
+                                <tr>
+
+                                    <th>
+                                        <i class="fa-solid fa-user-shield text-success"></i>
+                                        ضابط عظيم
+                                    </th>
+
+                                    <td>@Model.DailyPlan.SeniorOfficer</td>
+
+                                </tr>
+
+                                <tr>
+
+                                    <th>
+                                        <i class="fa-solid fa-user-clock text-warning"></i>
+                                        ضابط نوبتجي
+                                    </th>
+
+                                    <td>@Model.DailyPlan.DutyOfficer</td>
+
+                                </tr>
+
+                                <tr>
+
+                                    <th>
+                                        <i class="fa-solid fa-building text-info"></i>
+                                        داخل الوحدة
+                                    </th>
+
+                                    <td>
+
+                                        <span class="badge bg-primary">
+
+                                            @Model.DailyPlan.InsideCommitmentsCount
+
+                                        </span>
+
+                                    </td>
+
+                                </tr>
+
+                                <tr>
+
+                                    <th>
+                                        <i class="fa-solid fa-truck text-danger"></i>
+                                        خارج الوحدة
+                                    </th>
+
+                                    <td>
+
+                                        <span class="badge bg-danger">
+
+                                            @Model.DailyPlan.OutsideCommitmentsCount
+
+                                        </span>
+
+                                    </td>
+
+                                </tr>
+
+                                <tr>
+
+                                    <th>
+                                        <i class="fa-solid fa-list"></i>
+                                        إجمالي الالتزامات
+                                    </th>
+
+                                    <td>
+
+                                        <span class="badge bg-success">
+
+                                            @Model.DailyPlan.CommitmentsCount
+
+                                        </span>
+
+                                    </td>
+
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                        <hr />
+
+                        <div class="d-flex justify-content-between">
+
+                            <a asp-area=""
+                               asp-controller="DailyPlan"
+                               asp-action="Details"
+                               asp-route-id="@Model.DailyPlan.Id"
+                               class="btn btn-outline-primary">
+
+                                <i class="fa-solid fa-eye"></i>
+
+                                عرض الخطة
+
+                            </a>
+
+                            <a asp-area=""
+                               asp-controller="DailyPlan"
+                               asp-action="Print"
+                               asp-route-id="@Model.DailyPlan.Id"
+                               target="_blank"
+                               class="btn btn-outline-success">
+
+                                <i class="fa-solid fa-print"></i>
+
+                                طباعة
+
+                            </a>
+
+                        </div>
+
+                    }
+                    else
+                    {
+                        <div class="text-center py-5">
+
+                            <i class="fa-solid fa-calendar-xmark fa-3x text-muted mb-3"></i>
+
+                            <h5>
+
+                                لا توجد خطة يومية
+
+                            </h5>
+
+                            @if (User.IsInRole(DefaultRoles.DailyPlanner))
+                            {
+                                <a asp-controller="DailyPlan"
+                                   asp-action="Create"
+                                   class="btn btn-success mt-3">
+
+                                    إنشاء خطة اليوم
+
+                                </a>
+                            }
+
+                        </div>
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+     
+    </div>
+
+    <hr />
+
+    <h6 class="mb-3">
+
+        <i class="fa-solid fa-clock"></i>
+
+        الجدول الزمني لليوم
+
+    </h6>
+
+    @if(Model.DailyPlan.Commitments.Any())
+{
+    <div class="timeline">
+
+        @foreach(var item in Model.DailyPlan.Commitments)
+        {
+            <div class="timeline-item">
+
+                <div class="timeline-time">
+
+                    @item.Time?.ToString("HH:mm")
+
+                </div>
+
+                <div class="timeline-content">
+
+                    <div class="fw-bold">
+
+                        @item.Name
+
+                    </div>
+
+                    <small class="text-muted">
+
+                        @item.Place
+
+                    </small>
+
+                    <div class="mt-2">
+
+                        <span class="badge bg-primary">
+
+                            @item.CommitmentType
+
+                        </span>
+
+                        <span class="badge @(item.IsInsideUnit ? "bg-success" : "bg-warning")">
+
+                            @(item.IsInsideUnit ? "داخل الوحدة" : "خارج الوحدة")
+
+                        </span>
+
+                        <span class="badge bg-danger">
+
+                            @item.Priority
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+        }
+
+    </div>
+}
+else
+{
+    <div class="text-center text-muted py-3">
+
+        لا توجد التزامات اليوم
+
+    </div>
+}
+    
+</div>
+
+<div class="row">
+
+<div class="col-lg-6 ">
+
+    <div class="card shadow-sm h-100">
+
+        <div class="card-header bg-warning">
+
+            <i class="fa-solid fa-bell"></i>
+
+            التنبيهات
+
+        </div>
+
+        <div class="card-body">
+
+            @if (Model.Alerts.Any())
+            {
+                <ul class="list-group">
+
+                    @foreach (var item in Model.Alerts)
+                    {
+                        <li class="list-group-item">
+
+                            <strong>
+
+                                @item.Title
+
+                            </strong>
+
+                            <br />
+
+                            <small>
+
+                                @item.Description
+
+                            </small>
+
+                        </li>
+                    }
+
+                </ul>
+            }
+            else
+            {
+                <div class="text-center text-muted py-4">
+
+                    لا توجد تنبيهات
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>
+
+</div>

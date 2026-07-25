@@ -1,0 +1,107 @@
+﻿@model DutyScheduleVm
+
+<div class="modal fade"
+     id="scheduleModal">
+
+    <div class="modal-dialog modal-lg">
+
+        <div class="modal-content">
+
+            <form asp-action="Save" method="post">
+
+                @Html.AntiForgeryToken()
+
+                <input asp-for="Id" hidden />
+
+                <div class="modal-header">
+
+                    <h5>
+
+                        بيانات النبطشية
+
+                    </h5>
+
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="row">
+
+                        <div class="col-md-4">
+
+                            <label asp-for="DutyDate" ></label>
+
+                            <input asp-for="DutyDate" type="date"
+                                   class="form-control" />
+
+                        </div>
+
+                        <div class="col-md-4">
+
+                            <label asp-for="SeniorOfficerId"></label>
+
+                            <select asp-for="SeniorOfficerId"
+                                    asp-items="Model.SeniorOfficers"
+                                    class="form-select">
+
+                                <option value="">اختر</option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="col-md-4">
+
+                            <label asp-for="DutyOfficerId"></label>
+
+                            <select asp-for="DutyOfficerId"
+                                    asp-items="Model.DutyOfficers"
+                                    class="form-select">
+
+                                <option value="">اختر</option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                    <div class="row mt-3">
+
+                        <div class="col-md-6">
+
+                            <label asp-for="AssistantDutyOfficerId"></label>
+
+                            <select asp-for="AssistantDutyOfficerId"
+                                    asp-items="Model.AssistantDutyOfficers"
+                                    class="form-select">
+
+                                <option value="">اختر</option>
+
+                            </select>
+
+                        </div>
+
+                       
+
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button class="btn btn-primary">
+
+                        حفظ
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>

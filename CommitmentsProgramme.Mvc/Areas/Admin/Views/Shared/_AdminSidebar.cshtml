@@ -1,0 +1,123 @@
+﻿@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+
+<aside class="app-sidebar" data-bs-theme="dark">
+    <div class="sidebar-brand">
+        @if (User.IsInRole(DefaultRoles.Admin))
+        {
+            <a asp-area="Admin" asp-controller="Home" asp-action="Index" class="brand-link">
+                <img src="~/Uploads/Website/logo.png" alt="Logo" class="brand-image">
+                <span class="brand-text">برنامج الإلتزامات</span>
+            </a>
+        }
+        else
+        {
+            <a asp-area="" asp-controller="Home" asp-action="Index" class="brand-link">
+                <img src="~/Uploads/Website/logo.png" alt="Logo" class="brand-image">
+                <span class="brand-text">برنامج الإلتزامات</span>
+            </a>
+        }
+        
+
+      
+    </div>
+
+    <div class="sidebar-wrapper">
+        <nav>
+            <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" data-accordion="false">
+                <li class="nav-item">
+                  
+                   @if (User.IsInRole(DefaultRoles.Admin))
+        {
+                  
+                  <a asp-area="Admin" asp-controller="Home" asp-action="Index"
+                       class="nav-link @(currentController == "Home" ? "active" : "")">
+                        <i class="nav-icon bi bi-speedometer2"></i>
+                        <span>لوحة التحكم</span>
+                    </a>
+                    }else
+                    {
+                        <a asp-area="" asp-controller="Home" asp-action="Index"
+                           class="nav-link @(currentController == "Home" ? "active" : "")">
+                            <i class="nav-icon bi bi-speedometer2"></i>
+                            <span>لوحة التحكم</span>
+                        </a>
+                    }
+
+                </li>
+
+                <li class="nav-item @(currentController is "DutySchedule" or "DailyPlan" or "Officers" or "Ranks" or "Branches" or "CommitmentTypes" or "Places" ? "menu-open" : "")">
+                    <a href="#" class="nav-link @(currentController is "DutySchedule" or "DailyPlan" or "Officers" or "Ranks" or "Branches" or "CommitmentTypes" or "Places" ? "active" : "")">
+                        <i class="nav-icon bi bi-database"></i>
+                        <span>
+                            إدارة البيانات
+                            <i class="nav-arrow bi bi-chevron-left"></i>
+                        </span>
+                    </a>
+                    <ul class="nav nav-treeview">
+                        @if (User.IsInRole(DefaultRoles.Admin)){
+
+                            <li class="nav-item">
+                                <a asp-controller="DutySchedule" asp-area="Admin" asp-action="Index"
+                                   class="nav-link @(currentController == "DutySchedule" ? "active" : "")">
+                                    <i class="nav-icon bi bi-calendar-week"></i>
+                                    <span>النبطشيات</span>
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a asp-controller="Ranks" asp-area="Admin" asp-action="Index"
+                                   class="nav-link @(currentController == "Ranks" ? "active" : "")">
+                                    <i class="nav-icon bi bi-award"></i>
+                                    <span>الرتب</span>
+                                </a>
+                            </li>
+
+                        }
+                      
+
+                        <li class="nav-item">
+                            <a asp-controller="Officers" asp-area="Admin" asp-action="Index"
+                               class="nav-link @(currentController == "Officers" ? "active" : "")">
+                                <i class="nav-icon bi bi-person-badge"></i>
+                                <span>الضباط</span>
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a asp-controller="Places" asp-area="@DefaultRoles.Admin" asp-action="Index"
+                               class="nav-link @(currentController == "Places" ? "active" : "")">
+                                <i class="nav-icon bi bi-calendar-check"></i>
+                                <span>الأماكن</span>
+                            </a>
+                        </li>
+                      
+                      
+                        <li class="nav-item">
+                            <a asp-controller="Branches" asp-area="Admin" asp-action="Index"
+                               class="nav-link @(currentController == "Branches" ? "active" : "")">
+                                <i class="nav-icon bi bi-diagram-3"></i>
+                                <span>الأفرع</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a asp-controller="CommitmentTypes" asp-area="Admin" asp-action="Index"
+                               class="nav-link @(currentController == "CommitmentTypes" ? "active" : "")">
+                                <i class="nav-icon bi bi-tags"></i>
+                                <span>أنواع الإلتزامات</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a asp-controller="Places" asp-area="Admin" asp-action="Index"
+                               class="nav-link @(currentController == "Places" ? "active" : "")">
+                                <i class="nav-icon bi bi-geo-alt"></i>
+                                <span>أماكن الإلتزامات</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</aside>

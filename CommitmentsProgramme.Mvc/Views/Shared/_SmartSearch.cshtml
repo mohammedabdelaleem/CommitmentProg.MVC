@@ -1,0 +1,121 @@
+﻿@model SearchDashboardVm
+
+<div class="card card-primary">
+
+    <div class="card-header">
+
+        <h3 class="card-title">
+
+            <i class="bi bi-search"></i>
+
+            البحث الذكي
+
+        </h3>
+
+    </div>
+
+    <div class="card-body">
+
+        <form id="smartSearchForm">
+
+            @Html.AntiForgeryToken()
+
+            <div class="mb-3">
+
+                <label class="form-label">
+
+                    نوع البحث
+
+                </label>
+
+                <select id="SearchType"
+                        name="SearchType"
+                        class="form-select">
+
+                    <option value="DailyPlan">
+                        الخطة اليومية
+                    </option>
+
+                    <option value="DutySchedule">
+                        النبطشيات
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="row">
+
+                <div class="col-md-12 text-right">
+
+                    <label>تاريخ</label>
+
+                    <input type="date"
+                           class="form-control"
+                           name="Date" />
+
+                </div>
+
+               
+            </div>
+
+            <div class="mt-3 row">
+                <div class="col-md-6">
+
+                    <label>أو من</label>
+
+                    <input type="date"
+                           class="form-control"
+                           name="FromDate" />
+
+                </div>
+
+                <div class="col-md-6">
+                <label>إلى</label>
+
+                <input type="date"
+                       class="form-control"
+                       name="ToDate" />
+
+
+            </div>
+            </div>
+
+            <div id="officerSearchDiv"
+                 class="mt-3 d-none">
+
+                <label>
+
+                    الضابط
+
+                </label>
+
+                <select class="form-select"
+                        asp-for="OfficerId"
+                        asp-items="Model.Officers">
+
+                    <option value="">
+
+                        جميع الضباط
+
+                    </option>
+
+                </select>
+
+            </div>
+
+            <button class="btn btn-primary mt-4 w-100">
+
+                <i class="bi bi-search"></i>
+
+                بحث
+
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+<div id="searchResults" class="mt-3"></div>

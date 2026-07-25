@@ -1,0 +1,109 @@
+﻿@model IEnumerable<DashboardSearchResultVm>
+
+@{
+    bool isDailyPlan = false;
+
+    @if (Model.Any())
+        isDailyPlan = Model.First().Type == "الخطة اليومية";
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-warning">
+
+        لا توجد نتائج
+
+    </div>
+
+    return;
+}
+
+
+<div class="card">
+
+    <div class="card-header">
+
+        نتائج البحث
+
+    </div>
+
+    <div class="table-responsive">
+
+        <table
+          id="dailyplan_ScheduleTbl"
+               data-title="الخطط اليومية"
+               class="table table-bordered table-hover datatable">
+
+            <thead>
+
+                <tr>
+
+                    <th>النوع</th>
+
+                    <th>التاريخ</th>
+
+                    <th>ضابط عظيم</th>
+
+                    <th>ضابط نبطشي</th>
+                    @if (isDailyPlan)
+                    {
+                        <th>الالتزامات</th>
+                    }
+                   
+
+                    <th width="180">
+
+                        الإجراءات
+
+                    </th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                @foreach (var item in Model)
+                {
+                    <tr>
+
+                        <td>@item.Type</td>
+
+                        <td>@item.Date.ToString("dddd", new CultureInfo("ar-EG")).ToArabic()</td>
+
+                        <td>@item.SeniorOfficer</td>
+
+                        <td>@item.DutyOfficer</td>
+                        @if (isDailyPlan)
+                        {
+                        <td>@item.CommitmentsCount</td>
+                        }
+                        <td>
+
+                            <a href="@item.DetailsUrl"
+                               class="btn btn-sm btn-primary">
+
+                                عرض
+
+                            </a>
+
+                            <a href="@item.PrintUrl"
+                               target="_blank"
+                               class="btn btn-sm btn-success">
+
+                                طباعة
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>

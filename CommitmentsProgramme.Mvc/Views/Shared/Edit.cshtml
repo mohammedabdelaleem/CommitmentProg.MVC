@@ -1,0 +1,113 @@
+﻿@model DutyScheduleVm
+
+@{
+    ViewData["Title"] = "تعديل النبطشية";
+}
+
+<div class="card shadow-sm">
+
+    <div class="card-header">
+
+        <h4>
+
+            تعديل النبطشية
+
+        </h4>
+
+    </div>
+
+    <div class="card-body">
+
+        <form asp-action="Edit" method="post">
+
+            @Html.AntiForgeryToken()
+
+            <input asp-for="Id" hidden />
+
+            <div class="mb-3">
+
+                <label asp-for="DutyDate"></label>
+
+                <input asp-for="DutyDate"
+                       class="form-control"
+                       readonly />
+
+            </div>
+
+            @if (User.IsInRole(DefaultRoles.SeniorOfficer))
+            {
+                <div class="mb-3">
+
+                    <label asp-for="SeniorOfficerId"></label>
+
+                    <select asp-for="SeniorOfficerId"
+                            asp-items="Model.SeniorOfficers"
+                            class="form-select">
+                    </select>
+
+                    <span asp-validation-for="SeniorOfficerId"
+                          class="text-danger"></span>
+
+                </div>
+            }
+
+            @if (User.IsInRole(DefaultRoles.DutyOfficer))
+            {
+                <div class="mb-3">
+
+                    <label asp-for="DutyOfficerId"></label>
+
+                    <select asp-for="DutyOfficerId"
+                            asp-items="Model.DutyOfficers"
+                            class="form-select">
+                    </select>
+
+                    <span asp-validation-for="DutyOfficerId"
+                          class="text-danger"></span>
+
+                </div>
+            }
+
+            @if (User.IsInRole(DefaultRoles.AssistantOfficer))
+            {
+                <div class="mb-3">
+
+                    <label asp-for="AssistantDutyOfficerId"></label>
+
+                    <select asp-for="AssistantDutyOfficerId"
+                            asp-items="Model.AssistantDutyOfficers"
+                            class="form-select">
+                    </select>
+
+                    <span asp-validation-for="AssistantDutyOfficerId"
+                          class="text-danger"></span>
+
+                </div>
+            }
+
+            
+            <button class="btn btn-success">
+
+                <i class="fa fa-save"></i>
+
+                حفظ
+
+            </button>
+
+            <a asp-action="Index"
+               class="btn btn-secondary">
+
+                رجوع
+
+            </a>
+
+        </form>
+
+    </div>
+
+</div>
+
+@section Scripts
+{
+    <partial name="_ValidationScriptsPartial" />
+}

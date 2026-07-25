@@ -1,0 +1,95 @@
+﻿@model List<CommitmentType>
+
+
+@section styles
+{
+    <!-- Plugin css for this page -->
+    <link rel="stylesheet" href="~/Admin/vendors/datatables.net-bs4/dataTables.bootstrap4.css">
+    <!-- End plugin css for this page -->
+}
+
+
+<div class="container-fluid page-body-wrapper">
+    <div class="main-panel">
+        <div class="content-wrapper">
+            <div class="page-header">
+                <h3 class="page-title"> ادارة نوع الالتزام  </h3>
+
+            </div>
+            <div class="card">
+                <div class="card-body">
+                    <h4 class="card-title"> نوع الالتزام</h4>
+                            <div style="display: flex; align-items: center; justify-content: end; margin-block:10px; padding-left:8vw">
+
+                                <a asp-area="Admin"
+                           asp-controller="CommitmentTypes"
+                                   asp-action="Edit"
+                                   class="btn btn-success btn-fw "
+                                   style="padding-inline:20px">
+                                    <i class="fa-solid fa-plus"></i>
+                                </a>
+                            </div>
+                            <table id="order-listing" class=" table table-bordered table-hover datatable"
+                                   data-title="نوع الالتزام">
+                                <thead>
+                                    <tr>
+
+                                        <th>النوع</th>
+                                        <th>الاجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model)
+                                    {
+                                        <tr style="margin:0px;padding:0px;" data-id="@item.Id">
+
+                                            <td class="col-md-8">@item.Name</td>
+                                            <td class="col-md-4" style="margin:0px;padding:0px;">
+                                                <a style="height:max-content"
+                                                   asp-area="Admin" asp-controller="CommitmentTypes" asp-action="Edit" asp-route-id="@item.Id"
+                                                   class="btn btn-primary shadow-sm rounded-circle"
+                                                   title="تعديل">
+                                                    <i class="fa-solid fa-pen-to-square"></i>
+
+                                                </a>
+
+
+                                                <a onclick="deleteItem(@item.Id, 'CommitmentTypes')"
+                                                   class="btn btn-danger shadow-sm rounded-circle"
+                                                   title="حذف">
+                                                    <i class="fa-solid fa-trash-can"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+
+                                </tbody>
+                            </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    @Html.AntiForgeryToken()
+
+</div>
+
+@section scripts
+{
+    <!-- plugins:js -->
+    <script src="~/Admin/vendors/js/vendor.bundle.base.js"></script>
+    <!-- endinject -->
+    <!-- Plugin js for this page -->
+    <script src="~/Admin/vendors/datatables.net/jquery.dataTables.js"></script>
+    <script src="~/Admin/vendors/datatables.net-bs4/dataTables.bootstrap4.js"></script>
+    <!-- End plugin js for this page -->
+    <!-- Custom js for this page -->
+    @* <script src="~/Admin/js/data-table.js"></script> *@
+    <!-- End custom js for this page -->
+
+    <script src="~/js/deleteitem.js"></script>
+}

@@ -1,0 +1,19 @@
+﻿@model DashboardVm
+
+@{
+    ViewData["Title"] = "لوحة الخطط اليومية";
+}
+
+<partial name="_Dashboard" model="Model" />
+
+@section DashboardActions
+{
+    <a asp-action="Index"
+       class="btn btn-primary btn-lg">
+
+        <i class="fa-solid fa-calendar-check"></i>
+
+        إدارة الخطط اليومية
+
+    </a>
+}

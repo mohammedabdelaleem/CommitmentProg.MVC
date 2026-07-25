@@ -1,0 +1,138 @@
+﻿@using System.Globalization
+@model SharedCalendarVm
+
+@{
+    // Helper: Convert to Arabic numbers
+    string ToArabicNumber(int num)
+    {
+        string arabicDigits = "٠١٢٣٤٥٦٧٨٩";
+        string result = num.ToString();
+        foreach (char c in result)
+        {
+            if (char.IsDigit(c))
+            {
+                result = result.Replace(c.ToString(), arabicDigits[int.Parse(c.ToString())].ToString());
+            }
+        }
+        return result;
+    }
+
+    // Format date with Arabic numbers - For DateOnly
+    string FormatDateWithArabicNumbers(DateOnly date)
+    {
+        var culture = new CultureInfo("ar-EG");
+        var dateTime = new DateTime(date.Year, date.Month, date.Day);
+        var formatted = dateTime.ToString("dddd, dd MMMM yyyy", culture);
+
+        string arabicDigits = "٠١٢٣٤٥٦٧٨٩";
+        string result = formatted;
+        for (int i = 0; i < 10; i++)
+        {
+            result = result.Replace(i.ToString(), arabicDigits[i].ToString());
+        }
+        return result;
+    }
+
+    // Get Arabic day name
+    string GetArabicDayName(DateOnly date)
+    {
+        var culture = new CultureInfo("ar-EG");
+        var dateTime = new DateTime(date.Year, date.Month, date.Day);
+        return dateTime.ToString("dddd", culture);
+    }
+
+    // Get formatted date with Arabic numbers (short format)
+    string GetShortDateWithArabicNumbers(DateOnly date)
+    {
+        var culture = new CultureInfo("ar-EG");
+        var dateTime = new DateTime(date.Year, date.Month, date.Day);
+        var formatted = dateTime.ToString("dd/MM/yyyy", culture);
+
+        string arabicDigits = "٠١٢٣٤٥٦٧٨٩";
+        string result = formatted;
+        for (int i = 0; i < 10; i++)
+        {
+            result = result.Replace(i.ToString(), arabicDigits[i].ToString());
+        }
+        return result;
+    }
+}
+
+<div class="main-sidebar-calender" style="width:100%;max-width:220px;margin:0 auto;">
+    <div class="card shadow-sm" style="border-radius:8px;overflow:hidden;">
+        <div class="card-header bg-primary text-white py-1 text-center">
+            <h6 class="mb-0">
+                <i class="fa-regular fa-calendar me-1"></i>
+                الخطة اليومية
+            </h6>
+        </div>
+        <div class="card-body py-2 text-center">
+            <h6 class="mb-0">
+                @GetArabicDayName(Model.PlanDate)  @GetShortDateWithArabicNumbers(Model.PlanDate)
+            </h6>
+        </div>
+    </div>
+
+    <div class="my-2" id="calendarContainer" style="width:100%;max-width:220px;margin:0 auto;overflow:hidden;">
+        <!-- Calendar will be loaded here -->
+    </div>
+
+    @if (Model.HasPlan)
+    {
+        <div class="d-flex justify-content-center gap-2">
+            <a asp-area="" asp-controller="DailyPlan" asp-action="Index"
+               class="btn btn-sm btn-outline-secondary rounded-circle"
+               title="الخطة" style="width:30px;height:30px;padding:0;display:flex;align-items:center;justify-content:center;">
+                <i class="fa-solid fa-arrow-left"></i>
+            </a>
+            <a asp-area="" asp-controller="DailyPlan" asp-action="Create"
+               asp-route-id="@Model.Id"
+               class="btn btn-sm btn-primary rounded-circle"
+               title="تعديل" style="width:30px;height:30px;padding:0;display:flex;align-items:center;justify-content:center;">
+                <i class="fa-solid fa-pen"></i>
+            </a>
+            <a asp-area="" asp-controller="DailyPlan" asp-action="Print"
+               asp-route-id="@Model.Id"
+               class="btn btn-sm btn-success rounded-circle"
+               title="طباعة" style="width:30px;height:30px;padding:0;display:flex;align-items:center;justify-content:center;">
+                <i class="fa-solid fa-print"></i>
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="mt-2 text-center">
+            <a asp-area="" asp-controller="DailyPlan" asp-action="Create"
+               class="btn btn-sm btn-primary">
+                <i class="fa-solid fa-plus me-1"></i> إنشاء خطة
+            </a>
+        </div>
+    }
+</div>
+
+<script>
+    // Wait for DOM to be fully loaded and jQuery to be available
+    (function() {
+        function initCalendar() {
+            if (typeof jQuery !== 'undefined' && jQuery) {
+                var $ = jQuery;
+                var container = $("#calendarContainer");
+                if (container.length > 0 && container.children().length === 0) {
+                    if (typeof loadMiniCalendar === 'function') {
+                        // Pass current month and year to ensure correct rendering
+                        var now = new Date();
+                        loadMiniCalendar(now.getMonth() + 1, now.getFullYear());
+                    }
+                }
+            } else {
+                setTimeout(initCalendar, 100);
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initCalendar);
+        } else {
+            setTimeout(initCalendar, 50);
+        }
+    })();
+</script>

@@ -1,0 +1,97 @@
+﻿/*==========================================================
+    AUTHENTICATION PAGE (auth.css)
+==========================================================*/
+
+.auth-page {
+    direction: rtl;
+    background: var(--background);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+}
+
+    .auth-page .container {
+        max-width: 1200px;
+    }
+
+.auth-right {
+    background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 45%, var(--primary-light) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    color: #fff;
+    min-height: 100vh;
+    border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+}
+
+    .auth-right h2 {
+        font-weight: 700;
+        letter-spacing: 0.5px;
+    }
+
+    .auth-right p {
+        font-size: 0.95rem;
+        opacity: 0.85;
+    }
+
+.auth-logo {
+    width: 180px;
+    max-width: 50%;
+    height: auto;
+    filter: drop-shadow(0 10px 20px rgba(0,0,0,0.15));
+    transition: transform 0.3s ease;
+}
+
+    .auth-logo:hover {
+        transform: scale(1.02);
+    }
+
+.auth-form {
+    width: 100%;
+    max-width: 400px;
+    padding: 2rem 1.5rem;
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-hover);
+}
+
+    .auth-form .form-control {
+        padding: 0.5rem 1rem;
+        padding-left: 48px;
+    }
+
+    .auth-form .btn-primary {
+        width: 100%;
+        padding: 0.6rem;
+    }
+
+.toggle-password-login {
+    position: absolute;
+    top: 50%;
+    left: 16px;
+    transform: translateY(-50%);
+    cursor: pointer;
+    color: var(--text-muted);
+}
+
+/* Responsive Auth */
+@media (max-width: 991.98px) {
+    .auth-right {
+        border-radius: 0;
+        min-height: auto;
+        padding: 2rem 1rem;
+    }
+
+    .auth-logo {
+        width: 120px;
+    }
+
+    .auth-form {
+        max-width: 100%;
+        padding: 1.5rem 1rem;
+        margin: 1rem 0;
+        box-shadow: none;
+        border: 1px solid var(--border);
+    }
+}

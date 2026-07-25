@@ -1,0 +1,82 @@
+﻿@{
+    var userFullname = User.FindFirst(SharedData.CustomeClaims.FullName)?.Value;
+}
+
+<nav class="app-header navbar navbar-expand bg-body">
+    <div class="container-fluid d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center gap-2">
+            <span class="fw-bold fs-5 text-primary">منظومة الإلتزامات</span>
+        </div>
+
+        <ul class="navbar-nav align-items-center gap-1">
+            <!-- Full Screen -->
+            <li class="nav-item">
+                <a class="nav-link" href="#" data-lte-toggle="fullscreen" title="ملء الشاشة">
+                    <i data-lte-icon="maximize" class="bi bi-arrows-fullscreen"></i>
+                    <i data-lte-icon="minimize" class="bi bi-fullscreen-exit d-none"></i>
+                </a>
+            </li>
+
+            <!-- Theme Toggle -->
+            <li class="nav-item dropdown">
+                <a class="nav-link" href="#" id="bd-theme" data-bs-toggle="dropdown" title="تغيير المظهر">
+                    <i class="bi bi-sun-fill" data-lte-theme-icon="light"></i>
+                    <i class="bi bi-moon-fill d-none" data-lte-theme-icon="dark"></i>
+                    <i class="bi bi-circle-half d-none" data-lte-theme-icon="auto"></i>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-1" style="border-radius:10px;min-width:160px;">
+                    <li>
+                        <button class="dropdown-item d-flex align-items-center gap-2" data-bs-theme-value="light">
+                            <i class="bi bi-sun-fill text-warning"></i>
+                            <span>الوضع النهاري</span>
+                            <i class="bi bi-check-lg text-primary ms-auto d-none"></i>
+                        </button>
+                    </li>
+                    <li>
+                        <button class="dropdown-item d-flex align-items-center gap-2" data-bs-theme-value="dark">
+                            <i class="bi bi-moon-fill text-primary"></i>
+                            <span>الوضع الليلي</span>
+                            <i class="bi bi-check-lg text-primary ms-auto d-none"></i>
+                        </button>
+                    </li>
+                    <li><hr class="dropdown-divider my-1"></li>
+                    <li>
+                        <button class="dropdown-item d-flex align-items-center gap-2" data-bs-theme-value="auto">
+                            <i class="bi bi-circle-half text-secondary"></i>
+                            <span>تلقائي</span>
+                            <i class="bi bi-check-lg text-primary ms-auto d-none"></i>
+                        </button>
+                    </li>
+                </ul>
+            </li>
+
+            <!-- User -->
+            <li class="nav-item dropdown user-menu">
+                <a href="#" class="nav-link dropdown-toggle d-flex align-items-center gap-1" data-bs-toggle="dropdown">
+                    <img src="~/Uploads/Website/logo.png" class="user-image rounded-circle" alt="User" style="width:32px;height:32px;object-fit:contain;" />
+                    <span class="d-none d-md-inline fw-semibold" style="font-size:0.85rem;">@userFullname</span>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-1" style="border-radius:10px;min-width:220px;overflow:hidden;">
+                    <li class="user-header bg-primary text-white text-center p-3">
+                        <img src="~/Uploads/Website/logo.png" class="rounded-circle shadow-sm mb-2" alt="User" style="width:50px;height:50px;object-fit:contain;" />
+                        <h6 class="mb-0 fw-bold">@userFullname</h6>
+                        <small class="opacity-75">جهاز الخدمات العامة للقوات المسلحة</small>
+                    </li>
+                    <li><hr class="dropdown-divider my-0"></li>
+                    @* <li>
+                        <a asp-area="" asp-controller="Profile" asp-action="Index" class="dropdown-item d-flex align-items-center gap-2 py-2">
+                            <i class="bi bi-person text-primary"></i>
+                            <span>الملف الشخصي</span>
+                        </a>
+                    </li> *@
+                    <li>
+                        <a asp-area="" asp-controller="Auth" asp-action="Logout" class="dropdown-item d-flex align-items-center gap-2 py-2 text-danger">
+                            <i class="bi bi-box-arrow-right"></i>
+                            <span>تسجيل الخروج</span>
+                        </a>
+                    </li>
+                </ul>
+            </li>
+        </ul>
+    </div>
+</nav>

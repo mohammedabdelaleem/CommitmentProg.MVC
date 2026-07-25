@@ -1,0 +1,434 @@
+﻿/*==========================================================
+    DESIGN TOKENS - COMPLETE
+    Military Commitment System
+==========================================================*/
+
+/*==========================================================
+    LIGHT MODE (Default)
+==========================================================*/
+
+:root {
+  /*======================================================
+        PRIMARY PALETTE
+    ======================================================*/
+  --primary: #1a3b5c;
+  --primary-rgb: 26, 59, 92;
+  --primary-light: #2a5a8a;
+  --primary-dark: #0f2538;
+  --primary-surface: #e8edf2;
+  --primary-subtle: rgba(26, 59, 92, 0.08);
+  /*======================================================
+        SECONDARY & SEMANTIC COLORS
+    ======================================================*/
+  --secondary: #5a6c7d;
+  --secondary-rgb: 90, 108, 125;
+  --success: #2d7d46;
+  --success-rgb: 45, 125, 70;
+  --success-light: #e8f5ed;
+  --danger: #b33c3c;
+  --danger-rgb: 179, 60, 60;
+  --danger-light: #fde8e8;
+  --warning: #b38f2e;
+  --warning-rgb: 179, 143, 46;
+  --warning-light: #fdf4e0;
+  --info: #3b7a9e;
+  --info-rgb: 59, 122, 158;
+  --info-light: #e5f0f7;
+  /*======================================================
+        NEUTRAL COLORS
+    ======================================================*/
+  --background: #f1f5f9;
+  --surface: #ffffff;
+  --surface-alt: #f8fafc;
+  --surface-hover: #f1f5f9;
+  --surface-active: #e2e8f0;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --text-light: #64748b;
+  --border: #e2e8f0;
+  --border-light: #f1f5f9;
+  --border-dark: #cbd5e1;
+  /*======================================================
+        SHADOWS
+    ======================================================*/
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.10);
+  --shadow-xl: 0 12px 48px rgba(0, 0, 0, 0.12);
+  --shadow-hover: 0 4px 16px rgba(0, 0, 0, 0.10);
+  --shadow-inset: inset 0 1px 2px rgba(0, 0, 0, 0.04);
+  /*======================================================
+        BORDER RADIUS
+    ======================================================*/
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+  --radius-full: 9999px;
+  /*======================================================
+        TYPOGRAPHY
+    ======================================================*/
+  --font-family: 'Cairo', 'Tajawal', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-family-mono: 'Courier New', monospace;
+  --font-size-base: 0.95rem;
+  --font-size-sm: 0.85rem;
+  --font-size-xs: 0.75rem;
+  --font-size-lg: 1.05rem;
+  --font-size-xl: 1.25rem;
+  --font-size-2xl: 1.5rem;
+  --font-size-3xl: 1.75rem;
+  --font-size-4xl: 2rem;
+  --font-size-5xl: 2.5rem;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
+  --line-height-tight: 1.1;
+  --line-height-normal: 1.5;
+  --line-height-loose: 1.8;
+  /*======================================================
+        SPACING
+    ======================================================*/
+  --spacing-0: 0;
+  --spacing-px: 1px;
+  --spacing-0-5: 0.125rem;
+  --spacing-1: 0.25rem;
+  --spacing-1-5: 0.375rem;
+  --spacing-2: 0.5rem;
+  --spacing-2-5: 0.625rem;
+  --spacing-3: 0.75rem;
+  --spacing-3-5: 0.875rem;
+  --spacing-4: 1rem;
+  --spacing-5: 1.25rem;
+  --spacing-6: 1.5rem;
+  --spacing-7: 1.75rem;
+  --spacing-8: 2rem;
+  --spacing-9: 2.25rem;
+  --spacing-10: 2.5rem;
+  --spacing-12: 3rem;
+  --spacing-16: 4rem;
+  --spacing-20: 5rem;
+  --spacing-24: 6rem;
+  /*======================================================
+        TRANSITIONS
+    ======================================================*/
+  --transition-fast: 0.1s ease;
+  --transition-base: 0.2s ease;
+  --transition-slow: 0.3s ease;
+  --transition-slower: 0.4s ease;
+  /*======================================================
+        Z-INDEX
+    ======================================================*/
+  --z-dropdown: 1000;
+  --z-sticky: 1020;
+  --z-fixed: 1030;
+  --z-modal-backdrop: 1040;
+  --z-modal: 1050;
+  --z-popover: 1060;
+  --z-tooltip: 1070;
+  --z-toast: 1080;
+  /*======================================================
+        LAYOUT
+    ======================================================*/
+  --sidebar-width: 250px;
+  --sidebar-collapsed-width: 60px;
+  --header-height: 56px;
+  --footer-height: 56px;
+  --container-padding: 1rem;
+  --container-max-width: 1320px;
+  /*======================================================
+        GRID
+    ======================================================*/
+  --grid-gutter: 1.5rem;
+  --grid-columns: 12;
+  /*======================================================
+        CARDS
+    ======================================================*/
+  --card-padding: 1.25rem;
+  --card-header-padding: 0.75rem 1.25rem;
+  --card-footer-padding: 0.75rem 1.25rem;
+  --card-shadow: var(--shadow);
+  /*======================================================
+        BUTTONS
+    ======================================================*/
+  --btn-padding-y: 0.4rem;
+  --btn-padding-x: 0.9rem;
+  --btn-font-size: 0.85rem;
+  --btn-border-radius: var(--radius-sm);
+  --btn-transition: all 0.2s ease;
+  /*======================================================
+        INPUTS
+    ======================================================*/
+  --input-height: 38px;
+  --input-padding-y: 0.45rem;
+  --input-padding-x: 0.75rem;
+  --input-font-size: 0.9rem;
+  --input-border-radius: var(--radius-sm);
+  --input-border-color: var(--border);
+  --input-focus-border-color: var(--primary);
+  --input-focus-shadow: 0 0 0 0.2rem rgba(26, 59, 92, 0.12);
+  /*======================================================
+        TABLES
+    ======================================================*/
+  --table-header-bg: var(--surface-alt);
+  --table-header-color: var(--text-muted);
+  --table-header-padding: 0.6rem 0.8rem;
+  --table-cell-padding: 0.5rem 0.8rem;
+  --table-border-color: var(--border);
+  --table-hover-bg: var(--surface-hover);
+  /*======================================================
+        BADGES
+    ======================================================*/
+  --badge-padding-y: 0.2rem;
+  --badge-padding-x: 0.6rem;
+  --badge-font-size: 0.75rem;
+  --badge-border-radius: 50px;
+  /*======================================================
+        TOAST
+    ======================================================*/
+  --toast-width: 320px;
+  --toast-padding: 1rem;
+  --toast-border-radius: var(--radius);
+  --toast-shadow: var(--shadow-lg);
+  /*======================================================
+        CALENDAR
+    ======================================================*/
+  --calendar-day-size: 32px;
+  --calendar-day-margin: 2px;
+  --calendar-header-height: 28px;
+  --calendar-font-size: 0.7rem;
+  /*======================================================
+        ADMIN PANEL
+    ======================================================*/
+  --admin-primary: #1a3b5c;
+  --admin-primary-rgb: 26, 59, 92;
+  --admin-primary-light: #2a5a8a;
+  --admin-bg: #f1f5f9;
+  --admin-surface: #ffffff;
+  --admin-text: #0f172a;
+  --admin-text-muted: #475569;
+  --admin-border: #e2e8f0;
+  --admin-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  --admin-shadow-hover: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+/*==========================================================
+    DARK MODE TOKENS
+==========================================================*/
+
+[data-bs-theme="dark"] {
+  /*======================================================
+        PRIMARY PALETTE - Dark Mode
+    ======================================================*/
+  --primary: #4a8bb7;
+  --primary-rgb: 74, 139, 183;
+  --primary-light: #6ba6cf;
+  --primary-dark: #326f94;
+  --primary-surface: #1e2b3a;
+  --primary-subtle: rgba(74, 139, 183, 0.12);
+  /*======================================================
+        SECONDARY & SEMANTIC - Dark Mode
+    ======================================================*/
+  --secondary: #8a9aa8;
+  --secondary-rgb: 138, 154, 168;
+  --success: #4ade80;
+  --success-rgb: 74, 222, 128;
+  --success-light: #052e16;
+  --danger: #f87171;
+  --danger-rgb: 248, 113, 113;
+  --danger-light: #450a0a;
+  --warning: #fbbf24;
+  --warning-rgb: 251, 191, 36;
+  --warning-light: #451a03;
+  --info: #7dd3fc;
+  --info-rgb: 125, 211, 252;
+  --info-light: #0c1a2e;
+  /*======================================================
+        NEUTRAL COLORS - Dark Mode
+    ======================================================*/
+  --background: #0f172a;
+  --surface: #1e293b;
+  --surface-alt: #0f172a;
+  --surface-hover: #334155;
+  --surface-active: #1e293b;
+  --text: #e2e8f0;
+  --text-muted: #94a3b8;
+  --text-light: #64748b;
+  --border: #334155;
+  --border-light: #1e293b;
+  --border-dark: #475569;
+  /*======================================================
+        SHADOWS - Dark Mode
+    ======================================================*/
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.55);
+  --shadow-xl: 0 12px 48px rgba(0, 0, 0, 0.6);
+  --shadow-hover: 0 4px 16px rgba(0, 0, 0, 0.5);
+  --shadow-inset: inset 0 1px 2px rgba(0, 0, 0, 0.6);
+  /*======================================================
+        ADMIN PANEL - Dark Mode
+    ======================================================*/
+  --admin-primary: #4a8bb7;
+  --admin-primary-rgb: 74, 139, 183;
+  --admin-primary-light: #6ba6cf;
+  --admin-bg: #0f172a;
+  --admin-surface: #1e293b;
+  --admin-text: #e2e8f0;
+  --admin-text-muted: #94a3b8;
+  --admin-border: #334155;
+  --admin-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --admin-shadow-hover: 0 4px 16px rgba(0, 0, 0, 0.5);
+}
+
+/*==========================================================
+    GLOBAL BASE STYLES
+==========================================================*/
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  color: var(--text);
+  background: var(--background);
+  line-height: var(--line-height-normal);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/*==========================================================
+    UTILITY CLASSES
+==========================================================*/
+
+.text-primary {
+  color: var(--primary) !important;
+}
+
+.text-muted {
+  color: var(--text-muted) !important;
+}
+
+.text-success {
+  color: var(--success) !important;
+}
+
+.text-danger {
+  color: var(--danger) !important;
+}
+
+.text-warning {
+  color: var(--warning) !important;
+}
+
+.text-info {
+  color: var(--info) !important;
+}
+
+.bg-surface {
+  background: var(--surface) !important;
+}
+
+.bg-surface-alt {
+  background: var(--surface-alt) !important;
+}
+
+.bg-surface-hover {
+  background: var(--surface-hover) !important;
+}
+
+.border {
+  border-color: var(--border) !important;
+}
+
+.border-light {
+  border-color: var(--border-light) !important;
+}
+
+.border-dark {
+  border-color: var(--border-dark) !important;
+}
+
+.shadow-sm {
+  box-shadow: var(--shadow-sm) !important;
+}
+
+.shadow {
+  box-shadow: var(--shadow) !important;
+}
+
+.shadow-md {
+  box-shadow: var(--shadow-md) !important;
+}
+
+.shadow-lg {
+  box-shadow: var(--shadow-lg) !important;
+}
+
+.radius-sm {
+  border-radius: var(--radius-sm) !important;
+}
+
+.radius {
+  border-radius: var(--radius) !important;
+}
+
+.radius-lg {
+  border-radius: var(--radius-lg) !important;
+}
+
+.radius-xl {
+  border-radius: var(--radius-xl) !important;
+}
+
+.radius-full {
+  border-radius: var(--radius-full) !important;
+}
+
+/*==========================================================
+    SCROLLBAR
+==========================================================*/
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--surface-alt);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 50px;
+}
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--text-muted);
+  }
+
+/*==========================================================
+    SELECTION
+==========================================================*/
+
+::selection {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+::-moz-selection {
+  background: var(--primary);
+  color: #ffffff;
+}

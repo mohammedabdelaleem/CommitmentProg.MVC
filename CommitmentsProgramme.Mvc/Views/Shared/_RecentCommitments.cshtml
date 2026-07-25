@@ -1,0 +1,52 @@
+﻿@model IEnumerable<RecentCommitmentVm>
+
+<div class="card">
+
+    <div class="card-header">
+
+        <h5 class="mb-0">
+            آخر الإلتزامات
+        </h5>
+
+    </div>
+
+    <div class="card-body p-0">
+
+        <table class="table table-hover">
+
+            <thead>
+
+                <tr>
+
+                    <th>الإلتزام</th>
+
+                    <th>الأولوية</th>
+
+                    <th>التاريخ</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                @foreach (var item in Model)
+                {
+                    <tr>
+
+                        <td>@item.Name</td>
+
+                        <td>@item.Priority</td>
+
+                        <td>@item.Date</td>
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>

@@ -1,0 +1,56 @@
+﻿@model IEnumerable<UpcomingDutyVm>
+
+<div class="card">
+
+    <div class="card-header">
+
+        <h5 class="mb-0">
+            النبطشيات القادمة
+        </h5>
+
+    </div>
+
+    <div class="card-body table-responsive p-0">
+
+        <table class="table table-hover text-nowrap">
+
+            <thead>
+
+                <tr>
+
+                    <th>التاريخ</th>
+
+                    <th>العظيم</th>
+
+                    <th>النبطشي</th>
+
+                    <th>المساعد</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                @foreach (var item in Model)
+                {
+                    <tr>
+
+                        <td>@item.Date</td>
+
+                        <td>@item.SeniorOfficer</td>
+
+                        <td>@item.DutyOfficer</td>
+
+                        <td>@item.AssistantDutyOfficer</td>
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>

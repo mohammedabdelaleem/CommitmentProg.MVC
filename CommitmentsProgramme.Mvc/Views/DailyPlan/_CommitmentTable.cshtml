@@ -1,0 +1,75 @@
+﻿@model List<CommitmentVm>
+
+<div class="table-responsive">
+    <table class="table table-hover table-striped mb-0 commitments-table">
+        <thead>
+            <tr>
+                <th class="text-center" style="width:25px;">#</th>
+                <th style="width:55px;">الوقت</th>
+                <th>الالتزام</th>
+                <th style="width:80px;">المكان</th>
+                <th style="width:110px;">الأفرع</th>
+                <th style="width:110px;">الحضور</th>
+            </tr>
+        </thead>
+        <tbody>
+            @{
+                int counter = 1;
+            }
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td class="text-center fw-bold text-muted" style="font-size:0.7rem;">@counter.ToString("D").ToArabic()</td>
+                    @{
+                        counter++;
+                    }
+                    <td>
+                        <span class="badge time-badge">
+                            @{
+                                string timeDisplay = "";
+                                if (item.Time.HasValue)
+                                {
+                                    timeDisplay = item.Time.Value.ToString("HH:mm");
+                                }
+                            }
+                            @timeDisplay.ToArabic()
+                        </span>
+                    </td>
+                    <td>
+                        <div class="commitment-name" style="font-size:0.75rem;line-height:1.2;">@item.Name</div>
+                    </td>
+                    <td>
+                        <span class="badge bg-secondary place-badge">@item.PlaceName</span>
+                    </td>
+                    <td>
+                        @if (item.BranchNames.Any())
+                        {
+                            <div class="d-flex flex-wrap gap-0">
+                                @foreach (var branch in item.BranchNames)
+                                {
+                                    <span class="badge bg-info text-white" style="font-size:0.55rem;padding:0 4px;margin:0 1px;">@branch</span>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <span class="text-muted" style="font-size:0.55rem;">—</span>
+                        }
+                    </td>
+                    <td>
+                        @if (!string.IsNullOrEmpty(item.Attendances))
+                        {
+                            <div class="attendances-text">
+                                @Html.Raw(item.Attendances.Replace("\n", "<br />"))
+                            </div>
+                        }
+                        else
+                        {
+                            <span class="text-muted" style="font-size:0.55rem;">—</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
