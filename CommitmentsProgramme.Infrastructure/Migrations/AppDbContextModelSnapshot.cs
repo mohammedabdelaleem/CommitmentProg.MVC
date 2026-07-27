@@ -86,8 +86,12 @@ namespace CommitmentsProgramme.Infrastructure.Migrations
                         .IsConcurrencyToken()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("CreatedAt")
+                    b.Property<DateTime?>("CreatedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
 
                     b.Property<string>("Email")
                         .HasMaxLength(256)
@@ -133,6 +137,13 @@ namespace CommitmentsProgramme.Infrastructure.Migrations
                     b.Property<bool>("TwoFactorEnabled")
                         .HasColumnType("bit");
 
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
                     b.Property<string>("UserName")
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
@@ -156,6 +167,7 @@ namespace CommitmentsProgramme.Infrastructure.Migrations
                             AccessFailedCount = 0,
                             ConcurrencyStamp = "01078f6e-267c-7c96-b179-d2e127b3bb2c",
                             CreatedAt = new DateTime(2026, 12, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = "Admin",
                             Email = "admin@gso.com",
                             EmailConfirmed = true,
                             FullName = "gso admin",
@@ -168,6 +180,7 @@ namespace CommitmentsProgramme.Infrastructure.Migrations
                             PhoneNumberConfirmed = false,
                             SecurityStamp = "35744942C16C49B9B2300A03094FAF85",
                             TwoFactorEnabled = false,
+                            UpdatedBy = "Admin",
                             UserName = "admin123"
                         },
                         new
@@ -176,6 +189,7 @@ namespace CommitmentsProgramme.Infrastructure.Migrations
                             AccessFailedCount = 0,
                             ConcurrencyStamp = "b63b1db4-7a34-4c1a-93c1-83f312cd12d7",
                             CreatedAt = new DateTime(2026, 12, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = "Admin",
                             Email = "user@gso.com",
                             EmailConfirmed = true,
                             FullName = "gso user",
@@ -188,6 +202,7 @@ namespace CommitmentsProgramme.Infrastructure.Migrations
                             PhoneNumberConfirmed = false,
                             SecurityStamp = "A92F1E67F4514B47B2A2C0D384C92A7D",
                             TwoFactorEnabled = false,
+                            UpdatedBy = "Admin",
                             UserName = "user123"
                         },
                         new
@@ -196,6 +211,7 @@ namespace CommitmentsProgramme.Infrastructure.Migrations
                             AccessFailedCount = 0,
                             ConcurrencyStamp = "b63b1db4-7a34-4c1a-93c1-83f312cd1016",
                             CreatedAt = new DateTime(2026, 12, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = "Admin",
                             Email = "dummy@wegoo.com",
                             EmailConfirmed = true,
                             FullName = "dummy user",
@@ -208,6 +224,7 @@ namespace CommitmentsProgramme.Infrastructure.Migrations
                             PhoneNumberConfirmed = false,
                             SecurityStamp = "A92F1E67F4514B47B2A2C0D384C92A16",
                             TwoFactorEnabled = false,
+                            UpdatedBy = "Admin",
                             UserName = "dummy123"
                         },
                         new
@@ -216,6 +233,7 @@ namespace CommitmentsProgramme.Infrastructure.Migrations
                             AccessFailedCount = 0,
                             ConcurrencyStamp = "f2f0b7d0-3d4f-4b0d-84ef-ef7fcb001001",
                             CreatedAt = new DateTime(2026, 12, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = "Admin",
                             Email = "dailyplanner@gso.com",
                             EmailConfirmed = true,
                             FullName = "daily planner",
@@ -228,6 +246,7 @@ namespace CommitmentsProgramme.Infrastructure.Migrations
                             PhoneNumberConfirmed = false,
                             SecurityStamp = "C5F7E4A59A5A4B33B6FCE7C4A29D1001",
                             TwoFactorEnabled = false,
+                            UpdatedBy = "Admin",
                             UserName = "dailyplanner123"
                         },
                         new
@@ -236,6 +255,7 @@ namespace CommitmentsProgramme.Infrastructure.Migrations
                             AccessFailedCount = 0,
                             ConcurrencyStamp = "f2f0b7d0-3d4f-4b0d-84ef-ef7fcb001002",
                             CreatedAt = new DateTime(2026, 12, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = "Admin",
                             Email = "seniorofficer@gso.com",
                             EmailConfirmed = true,
                             FullName = "senior officer",
@@ -248,6 +268,7 @@ namespace CommitmentsProgramme.Infrastructure.Migrations
                             PhoneNumberConfirmed = false,
                             SecurityStamp = "D8A1E7B8F4D94E09A1F2E3D7B29D1002",
                             TwoFactorEnabled = false,
+                            UpdatedBy = "Admin",
                             UserName = "senior123"
                         },
                         new
@@ -256,6 +277,7 @@ namespace CommitmentsProgramme.Infrastructure.Migrations
                             AccessFailedCount = 0,
                             ConcurrencyStamp = "f2f0b7d0-3d4f-4b0d-84ef-ef7fcb001003",
                             CreatedAt = new DateTime(2026, 12, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = "Admin",
                             Email = "dutyofficer@gso.com",
                             EmailConfirmed = true,
                             FullName = "duty officer",
@@ -268,6 +290,7 @@ namespace CommitmentsProgramme.Infrastructure.Migrations
                             PhoneNumberConfirmed = false,
                             SecurityStamp = "E9B2F8C9A5E14F0AB2D3F4E8C39D1003",
                             TwoFactorEnabled = false,
+                            UpdatedBy = "Admin",
                             UserName = "duty123"
                         },
                         new
@@ -276,6 +299,7 @@ namespace CommitmentsProgramme.Infrastructure.Migrations
                             AccessFailedCount = 0,
                             ConcurrencyStamp = "f2f0b7d0-3d4f-4b0d-84ef-ef7fcb001004",
                             CreatedAt = new DateTime(2026, 12, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = "Admin",
                             Email = "assistantdutyofficer@gso.com",
                             EmailConfirmed = true,
                             FullName = "assistant duty officer",
@@ -288,6 +312,7 @@ namespace CommitmentsProgramme.Infrastructure.Migrations
                             PhoneNumberConfirmed = false,
                             SecurityStamp = "F0C3A9DAB6F24A1BC3E4A5F9D49D1004",
                             TwoFactorEnabled = false,
+                            UpdatedBy = "Admin",
                             UserName = "ass123"
                         });
                 });

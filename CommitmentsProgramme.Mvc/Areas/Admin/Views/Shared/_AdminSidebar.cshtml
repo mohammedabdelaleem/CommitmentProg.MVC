@@ -47,8 +47,8 @@
 
                 </li>
 
-                <li class="nav-item @(currentController is "DutySchedule" or "DailyPlan" or "Officers" or "Ranks" or "Branches" or "CommitmentTypes" or "Places" ? "menu-open" : "")">
-                    <a href="#" class="nav-link @(currentController is "DutySchedule" or "DailyPlan" or "Officers" or "Ranks" or "Branches" or "CommitmentTypes" or "Places" ? "active" : "")">
+                <li class="nav-item @(currentController is "DutySchedule" or "Officers" or "Ranks" or "Branches" or "CommitmentTypes" or "Places" or "Users" or "Roles" ? "menu-open" : "")">
+                    <a href="#" class="nav-link @(currentController is "DutySchedule"  or "Officers" or "Ranks" or "Branches" or "CommitmentTypes" or "Places" ? "active" : "")">
                         <i class="nav-icon bi bi-database"></i>
                         <span>
                             إدارة البيانات
@@ -58,6 +58,21 @@
                     <ul class="nav nav-treeview">
                         @if (User.IsInRole(DefaultRoles.Admin)){
 
+                            <li class="nav-item">
+                                <a asp-controller="User" asp-area="Admin" asp-action="Index"
+                                   class="nav-link @(currentController == "User" ? "active" : "")">
+                                    <i class="nav-icon bi bi-calendar-week"></i>
+                                    <span>المستخدمين</span>
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a asp-controller="Role" asp-area="Admin" asp-action="Index"
+                                   class="nav-link @(currentController == "Role" ? "active" : "")">
+                                    <i class="nav-icon bi bi-calendar-week"></i>
+                                    <span>الأدوار</span>
+                                </a>
+                            </li>
                             <li class="nav-item">
                                 <a asp-controller="DutySchedule" asp-area="Admin" asp-action="Index"
                                    class="nav-link @(currentController == "DutySchedule" ? "active" : "")">

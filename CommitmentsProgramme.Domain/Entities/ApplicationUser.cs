@@ -22,12 +22,12 @@ public class ApplicationUser : IdentityUser
   public DateTime? CreatedAt { get; set; } = DateTime.UtcNow;
 
   [MaxLength(150)]
-  public string CreatedBy { get; set; } = "Admin";
+  public string? CreatedBy { get; set; } = "Admin";
 
   public DateTime? UpdatedAt { get; set; }
 
   [MaxLength(150)]
-  public string UpdatedBy { get; set; } 
+  public string? UpdatedBy { get; set; } = "Admin";
 
   [Display(Name = "السيرة الذاتية")]
   public string? Bio { get; set; }
