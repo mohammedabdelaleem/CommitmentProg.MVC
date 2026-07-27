@@ -30,6 +30,7 @@
             padding: 15px;
             border-radius: 8px;
             margin-bottom: 20px;
+            border: 1px solid #e9ecef;
         }
 
             .filter-section .form-group {
@@ -56,10 +57,11 @@
 
         .role-badge {
             display: inline-block;
-            padding: 2px 8px;
+            padding: 4px 12px;
             margin: 2px;
             border-radius: 12px;
             font-size: 0.7rem;
+            font-weight: 600;
         }
 
             .role-badge.admin {
@@ -91,6 +93,49 @@
                 background: #6c757d;
                 color: white;
             }
+
+        .no-data-message {
+            padding: 40px 15px;
+            text-align: center;
+        }
+
+            .no-data-message i {
+                font-size: 3.5rem;
+                color: #dee2e6;
+                margin-bottom: 15px;
+                display: block;
+            }
+
+            .no-data-message h5 {
+                color: #495057;
+                margin-bottom: 5px;
+                font-weight: 600;
+            }
+
+            .no-data-message p {
+                color: #adb5bd;
+                font-size: 0.9rem;
+            }
+
+        .table-container {
+            min-height: 200px;
+        }
+        /* Fix for DataTables */
+        .dataTables_wrapper .dataTables_filter {
+            text-align: left;
+        }
+
+        .dataTables_wrapper .dataTables_length {
+            text-align: right;
+        }
+
+        .dataTables_wrapper .dataTables_info {
+            text-align: right;
+        }
+
+        .dataTables_wrapper .dataTables_paginate {
+            text-align: left;
+        }
     </style>
 }
 
@@ -111,7 +156,7 @@
                          ============================================================ -->
                     <div class="filter-section">
                         <form method="get" asp-action="Index" class="row g-3 align-items-end">
-                            <div class="col-md-3">
+                            <div class="col-md-4">
                                 <label class="form-label">بحث</label>
                                 <input type="text" name="searchTerm" class="form-control form-control-sm"
                                        placeholder="اسم المستخدم، البريد، الهاتف..."
@@ -138,7 +183,7 @@
                                     <option value="Disabled" selected="@(ViewBag.StatusFilter == "Disabled")">معطل</option>
                                 </select>
                             </div>
-                            <div class="col-md-3">
+                            <div class="col-md-2">
                                 <button type="submit" class="btn btn-primary btn-sm w-100">
                                     <i class="fa-solid fa-search me-1"></i> بحث
                                 </button>
@@ -149,16 +194,16 @@
                     <!-- ============================================================
                          TABLE
                          ============================================================ -->
-                    <div class="table-responsive">
-                        <table class="table table-bordered table-hover datatable" data-title="المستخدمين">
+                    <div class="table-responsive table-container">
+                        <table id="usersTable" class="table table-bordered table-hover datatable" data-title="المستخدمين">
                             <thead class="table-dark">
                                 <tr>
-                                    <th>المستخدم</th>
-                                    <th>البريد الإلكتروني</th>
-                                    <th>رقم الهاتف</th>
-                                    <th>الصلاحيات</th>
-                                    <th>الحالة</th>
-                                    <th>الإجراءات</th>
+                                    <th style="width:20%;">المستخدم</th>
+                                    <th style="width:20%;">البريد الإلكتروني</th>
+                                    <th style="width:15%;">رقم الهاتف</th>
+                                    <th style="width:20%;">الصلاحيات</th>
+                                    <th style="width:10%;">الحالة</th>
+                                    <th style="width:15%;" class="no-sort no-export">الإجراءات</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -168,7 +213,6 @@
                                     {
                                         var isLocked = item.User.LockoutEnd != null && item.User.LockoutEnd > DateTime.UtcNow;
                                         var isActive = !isLocked && !item.User.IsDisabled;
-                                        var roleClass = "";
 
                                         <tr data-id="@item.User.Id">
                                             <td>
@@ -178,27 +222,27 @@
                                             <td>@item.User.Email</td>
                                             <td>@item.User.PhoneNumber</td>
                                             <td>
-                                                @foreach (var role in ViewBag.AllRoles)
+                                                @if (item.UserRoles.Any())
                                                 {
-                                                    var roleName = role.ToString();
-                                                    var isInRole = item.UserRoles.Contains(roleName);
-                                                    var roleClassLower = roleName.ToLower();
-                                                    var badgeClass = roleClassLower switch
+                                                    foreach (var role in item.UserRoles)
                                                     {
-                                                        "admin" => "admin",
-                                                        "dailyplanner" => "dailyplanner",
-                                                        "seniorofficer" => "seniorofficer",
-                                                        "dutyofficer" => "dutyofficer",
-                                                        "assistantofficer" => "assistantofficer",
-                                                        _ => "default"
-                                                    };
-                                                    <span class="role-badge @badgeClass">
-                                                        @roleName
-                                                        @if (isInRole)
+                                                        var roleClass = role.ToLower() switch
                                                         {
-                                                            <i class="fa-solid fa-check ms-1" style="font-size:0.6rem;"></i>
-                                                        }
-                                                    </span>
+                                                            "admin" => "admin",
+                                                            "dailyplanner" => "dailyplanner",
+                                                            "seniorofficer" => "seniorofficer",
+                                                            "dutyofficer" => "dutyofficer",
+                                                            "assistantofficer" => "assistantofficer",
+                                                            _ => "default"
+                                                        };
+                                                        <span class="role-badge @roleClass">
+                                                            @role
+                                                        </span>
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted" style="font-size:0.75rem;">لا يوجد صلاحيات</span>
                                                 }
                                             </td>
                                             <td>
@@ -268,10 +312,21 @@
                                 }
                                 else
                                 {
-                                    <tr>
-                                        <td colspan="6" class="text-center text-muted py-4">
-                                            <i class="fa-solid fa-users-slash fa-2x d-block mb-2"></i>
-                                            لا يوجد مستخدمين
+                                    <tr class="no-data-row">
+                                        <td colspan="6">
+                                            <div class="no-data-message">
+                                                <i class="fa-solid fa-users-slash"></i>
+                                                <h5>لا يوجد مستخدمين</h5>
+                                                <p>لم يتم العثور على مستخدمين مطابقين لمعايير البحث</p>
+                                                @if (!string.IsNullOrEmpty(ViewBag.SearchTerm) ||
+                                                     !string.IsNullOrEmpty(ViewBag.RoleFilter) ||
+                                                     !string.IsNullOrEmpty(ViewBag.StatusFilter))
+                                                {
+                                                    <a asp-action="Index" class="btn btn-outline-primary btn-sm mt-2">
+                                                        <i class="fa-solid fa-undo me-1"></i> إزالة الفلاتر
+                                                    </a>
+                                                }
+                                            </div>
                                         </td>
                                     </tr>
                                 }
@@ -311,6 +366,18 @@
                         @if (ViewBag.PageSize > 0)
                         {
                             <span>| عرض: @ViewBag.PageSize لكل صفحة</span>
+                        }
+                        @if (!string.IsNullOrEmpty(ViewBag.SearchTerm))
+                        {
+                            <span>| بحث: "<strong>@ViewBag.SearchTerm</strong>"</span>
+                        }
+                        @if (!string.IsNullOrEmpty(ViewBag.RoleFilter))
+                        {
+                            <span>| الدور: <strong>@ViewBag.RoleFilter</strong></span>
+                        }
+                        @if (!string.IsNullOrEmpty(ViewBag.StatusFilter))
+                        {
+                            <span>| الحالة: <strong>@ViewBag.StatusFilter</strong></span>
                         }
                     </div>
                 </div>
@@ -417,6 +484,12 @@
 
         <dt class="col-sm-4">آخر تحديث</dt>
         <dd class="col-sm-8">${u.updatedDate || '-'}</dd>
+
+        <dt class="col-sm-4">تم الإنشاء بواسطة</dt>
+        <dd class="col-sm-8">${u.createdBy || '-'}</dd>
+
+        <dt class="col-sm-4">آخر تحديث بواسطة</dt>
+        <dd class="col-sm-8">${u.updatedBy || '-'}</dd>
         </dl>
         </div>
         </div>
@@ -524,5 +597,19 @@
         }
         });
         }
+
+        // ============================================================
+        // FIX: Ensure DataTables handles empty state properly
+        // ============================================================
+        $(document).ready(function() {
+        // If table has no data rows, disable DataTables features
+        var $table = $('#usersTable');
+        var hasDataRows = $table.find('tbody tr:not(.no-data-row)').length > 0;
+
+        if (!hasDataRows) {
+        // Table has no data - keep it simple
+        $table.addClass('no-data-table');
+        }
+        });
     </script>
 }

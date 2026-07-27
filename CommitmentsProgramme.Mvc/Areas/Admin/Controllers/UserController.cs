@@ -26,6 +26,9 @@ public class UserController : Controller
   // ============================================================
   // INDEX - List all users with filters
   // ============================================================
+  // ============================================================
+  // INDEX - List all users with filters
+  // ============================================================
   public async Task<IActionResult> Index(
       string searchTerm = null,
       string roleFilter = null,
@@ -64,6 +67,13 @@ public class UserController : Controller
       {
         query = query.Where(x => x.IsDisabled);
       }
+    }
+
+    if (!string.IsNullOrWhiteSpace(roleFilter))
+    {
+      var usersInRole = await _userManager.GetUsersInRoleAsync(roleFilter);
+      var userIds = usersInRole.Select(u => u.Id).ToList();
+      query = query.Where(x => userIds.Contains(x.Id));
     }
 
     // Get total count for pagination

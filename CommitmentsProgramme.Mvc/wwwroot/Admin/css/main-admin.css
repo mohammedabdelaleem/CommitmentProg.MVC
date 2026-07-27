@@ -1737,3 +1737,8 @@ div.dt-paging,
   background-image: none !important;
   background: transparent !important;
 }
+
+div.table-responsive > div.dt-container > div.row {
+  margin: 0;
+  margin-bottom: 12px;
+}
