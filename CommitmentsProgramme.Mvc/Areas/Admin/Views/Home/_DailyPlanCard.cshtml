@@ -70,7 +70,7 @@
 
         <a
 
-          asp-area="@DefaultRoles.Admin"
+          asp-area=""
           asp-controller="DailyPlan"
            asp-action="Details"
            asp-route-date="@DateOnly.FromDateTime(DateTime.Today)"
@@ -82,7 +82,7 @@
 
         </a>
 
-        <a asp-area="@DefaultRoles.Admin"
+        <a asp-area=""
            asp-controller="DailyPlan"
            asp-action="Create"
            asp-route-id="@Model.Id"
@@ -94,7 +94,7 @@
 
         </a>
 
-        <a asp-area="@DefaultRoles.Admin"
+        <a asp-area=""
            asp-controller="DailyPlan"
            asp-action="Print"
            asp-route-date="@DateOnly.FromDateTime(DateTime.Today)"

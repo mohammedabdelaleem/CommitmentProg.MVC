@@ -8,7 +8,7 @@
 
   $("#btnAddCommitment").on("click", function () {
 
-    $.get("/Admin/DailyPlans/GetCommitmentRow",
+    $.get("/DailyPlan/GetCommitmentRow",
       { index: index },
       function (html) {
 
