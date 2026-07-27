@@ -14,12 +14,51 @@
 }
 
 <div class="container-fluid py-2">
+    <!-- ============================================================
+         DRAFT NOTIFICATION - Shows when draft is restored from server
+         ============================================================ -->
+    @if (TempData["DraftExists"] is true)
+    {
+        <div class="alert alert-warning alert-dismissible fade show mb-2" role="alert">
+            <div class="d-flex align-items-center">
+                <i class="fa-solid fa-clock-rotate-left fa-2x me-3"></i>
+                <div>
+                    <strong class="d-block">تم استعادة مسودة غير محفوظة!</strong>
+                    <span>
+                        تحتوي على @TempData["DraftCount"] التزامات من تاريخ @TempData["DraftDate"]
+                    </span>
+                </div>
+                <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+            </div>
+        </div>
+    }
+
+    <!-- ============================================================
+         DRAFT INDICATOR - Shows when there are unsaved changes
+         ============================================================ -->
+    <div id="draftIndicator" style="display:none;position:fixed;bottom:20px;right:20px;z-index:9999;background:#ffc107;padding:8px 20px;border-radius:30px;font-size:13px;box-shadow:0 4px 15px rgba(0,0,0,0.2);cursor:pointer;border:2px solid #e0a800;transition:all 0.3s ease;" onclick="saveNow()">
+        <i class="fa-solid fa-clock-rotate-left me-2"></i>
+        <span>مسودة غير محفوظة</span>
+        <i class="fa-solid fa-chevron-down ms-2" style="font-size:10px;"></i>
+    </div>
+
+    <!-- ============================================================
+         MAIN FORM
+         ============================================================ -->
     <form asp-action="Create" method="post" id="dailyPlanForm">
         <div asp-validation-summary="All" class="text-danger my-3"></div>
-        <input type="hidden" asp-for="Id" />
-        <input type="hidden" asp-for="IsInsideFirst" id="IsInsideFirstHidden" />
 
-        <!-- Page Header -->
+        <!-- Hidden fields for draft management -->
+        <input type="hidden" asp-for="Id" id="planId" />
+        <input type="hidden" asp-for="IsInsideFirst" id="IsInsideFirstHidden" />
+        <input type="hidden" id="planDate" value="@Model.PlanDate.ToString("yyyy-MM-dd")" />
+        <input type="hidden" id="userId" value="@User.GetUserId()" />
+        <input type="hidden" id="serverTimestamp" value="@DateTime.UtcNow.ToString("o")" />
+        <input type="hidden" id="draftLoadedFromServer" value="@(TempData["DraftExists"] is true ? "true" : "false")" />
+
+        <!-- ============================================================
+             PAGE HEADER
+             ============================================================ -->
         <div class="d-flex justify-content-between align-items-center mb-2 pb-1 border-bottom flex-wrap gap-1">
             <div>
                 <h6 class="mb-0 text-primary">
@@ -44,7 +83,9 @@
             </div>
         </div>
 
-        <!-- Inside Commitments -->
+        <!-- ============================================================
+             INSIDE COMMITMENTS
+             ============================================================ -->
         <div class="card shadow-sm mb-2">
             <div class="card-header bg-primary text-white py-1 d-flex justify-content-between align-items-center">
                 <span style="font-size:0.75rem;"><i class="fa-solid fa-building me-1"></i>الالتزامات الداخلية</span>
@@ -78,7 +119,9 @@
             </div>
         </div>
 
-        <!-- Outside Commitments -->
+        <!-- ============================================================
+             OUTSIDE COMMITMENTS
+             ============================================================ -->
         <div class="card shadow-sm mb-2">
             <div class="card-header bg-success text-white py-1 d-flex justify-content-between align-items-center">
                 <span style="font-size:0.75rem;"><i class="fa-solid fa-truck me-1"></i>الالتزامات الخارجية</span>
@@ -112,7 +155,9 @@
             </div>
         </div>
 
-        <!-- Officer Information - At Bottom -->
+        <!-- ============================================================
+             OFFICER INFORMATION - At Bottom
+             ============================================================ -->
         <div class="row g-2 mt-2 pt-1 border-top">
             <div class="col-md-3">
                 <label asp-for="PlanDate" class="form-label" style="font-size:0.7rem;margin-bottom:0;">التاريخ</label>
@@ -141,28 +186,213 @@
             </div>
         </div>
 
-        <!-- Hidden inputs container -->
+        <!-- Hidden inputs container for commitments -->
         <div id="hiddenCommitments"></div>
     </form>
 </div>
 
+<!-- ============================================================
+     PARTIALS
+     ============================================================ -->
 <partial name="_CommitmentModal" model="Model" />
 
-@section Scripts {
-    <partial name="_CommitmentScripts" model="Model" />
-    <script>
-        $(function(){
-            if (typeof loadMiniCalendar === 'function') {
-                loadMiniCalendar();
+<!-- ============================================================
+     DRAFT DIALOG - Show when entering create page with draft
+     ============================================================ -->
+<script>
+    $(document).ready(function() {
+        // ============================================================
+        // CHECK FOR DRAFT ON CREATE PAGE
+        // ============================================================
+        function showDraftDialog() {
+            if (typeof DraftManager === 'undefined') return;
+
+            var planId = parseInt($('#planId').val()) || 0;
+            var planDate = $('#planDate').val();
+
+            // Check if there's a draft
+            var draft = DraftManager.load(planId, planDate);
+            if (!draft || !draft.data || !draft.data.commitments || draft.data.commitments.length === 0) {
+                return;
             }
 
-            // Sync checkbox with hidden input
-            $('#IsInsideFirst').on('change', function() {
-                $('#IsInsideFirstHidden').val($(this).is(':checked') ? 'true' : 'false');
-            });
+            var draftCount = draft.data.commitments.length;
+            var serverHasData = commitments && commitments.length > 0;
 
-            // Initialize hidden input on page load
-            $('#IsInsideFirstHidden').val($('#IsInsideFirst').is(':checked') ? 'true' : 'false');
+            // If we already restored the draft, don't show dialog again
+            if (isDraftRestored) {
+                return;
+            }
+
+            // Show dialog
+            Swal.fire({
+                title: '⏳ مسودة غير محفوظة',
+                html: `
+                    <div style="text-align:right;direction:rtl;">
+                        <p style="font-size:16px;margin-bottom:10px;">
+                            توجد مسودة غير محفوظة تحتوي على <strong>${draftCount}</strong> التزامات
+                            ${draft.data.planDate ? `من تاريخ <strong>${draft.data.planDate}</strong>` : ''}
+                        </p>
+                        <p style="font-size:14px;color:#666;margin-top:10px;">
+                            ${serverHasData ? 'هناك أيضاً بيانات محفوظة في الخادم. ماذا تريد أن تفعل؟' : 'ماذا تريد أن تفعل؟'}
+                        </p>
+                        <div style="background:#f8f9fa;padding:10px;border-radius:8px;margin-top:10px;text-align:right;">
+                            <small style="color:#888;">
+                                <i class="fa-regular fa-clock me-1"></i>
+                                آخر تحديث: ${new Date(draft.timestamp).toLocaleString('ar-EG')}
+                            </small>
+                        </div>
+                    </div>
+                `,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ffc107',
+                cancelButtonColor: '#dc3545',
+                confirmButtonText: '📂 استعادة المسودة',
+                cancelButtonText: '🗑️ تجاهل المسودة',
+                showDenyButton: true,
+                denyButtonColor: '#6c757d',
+                denyButtonText: serverHasData ? '📋 استخدام بيانات الخادم' : '📋 بدء جديد',
+                reverseButtons: false,
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                allowEnterKey: false
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // User wants to restore draft
+                    applyDraftData(draft.data);
+                    isDraftRestored = true;
+                    toastr.success('تم استعادة المسودة بنجاح', '✅');
+                } else if (result.isDenied) {
+                    // User wants to use server data or start new
+                    if (serverHasData) {
+                        // Keep server data (already loaded)
+                        toastr.info('تم استخدام بيانات الخادم', '📋');
+                    } else {
+                        // Start new - clear everything
+                        commitments = [];
+                        renderAllTables();
+                        toastr.info('بدء خطة جديدة', '📝');
+                    }
+                    // Delete the draft
+                    DraftManager.delete(planId, planDate);
+                    isDraftRestored = true;
+                } else if (result.dismiss === Swal.DismissReason.cancel) {
+                    // User wants to discard draft
+                    DraftManager.delete(planId, planDate);
+                    if (serverHasData) {
+                        // Keep server data
+                        toastr.info('تم تجاهل المسودة، استخدام بيانات الخادم', '📋');
+                    } else {
+                        // Clear everything
+                        commitments = [];
+                        renderAllTables();
+                        toastr.info('تم تجاهل المسودة، بدء جديد', '📝');
+                    }
+                    isDraftRestored = true;
+                }
+            });
+        }
+
+        // Show dialog if draft exists and we're on create page
+        setTimeout(function() {
+            var planId = parseInt($('#planId').val()) || 0;
+            var planDate = $('#planDate').val();
+            var hasDraft = false;
+
+            if (typeof DraftManager !== 'undefined') {
+                var draft = DraftManager.load(planId, planDate);
+                if (draft && draft.data && draft.data.commitments && draft.data.commitments.length > 0) {
+                    hasDraft = true;
+                }
+            }
+
+            // If draft exists and we haven't restored yet
+            if (hasDraft && !isDraftRestored) {
+                showDraftDialog();
+            }
+        }, 500);
+    });
+</script>
+
+@section Scripts {
+    <!-- Load Draft Manager first -->
+    <script src="~/js/draft-manager.js"></script>
+
+    <!-- Load Commitment Scripts -->
+    <partial name="_CommitmentScripts" model="Model" />
+
+    <!-- Page-specific scripts -->
+    <script>
+        $(function(){
+        // ============================================================
+        // INITIALIZE CALENDAR
+        // ============================================================
+        if (typeof loadMiniCalendar === 'function') {
+        loadMiniCalendar();
+        }
+
+        // ============================================================
+        // SYNC CHECKBOX WITH HIDDEN INPUT
+        // ============================================================
+        $('#IsInsideFirst').on('change', function() {
+        $('#IsInsideFirstHidden').val($(this).is(':checked') ? 'true' : 'false');
+        if (typeof autoSaveDraft === 'function') {
+        autoSaveDraft();
+        }
+        });
+
+        $('#IsInsideFirstHidden').val($('#IsInsideFirst').is(':checked') ? 'true' : 'false');
+
+        // ============================================================
+        // DRAFT INDICATOR
+        // ============================================================
+        function updateDraftIndicator() {
+        if (typeof commitments !== 'undefined' && commitments && commitments.length > 0) {
+        $('#draftIndicator').fadeIn(300);
+        } else {
+        $('#draftIndicator').fadeOut(300);
+        }
+        }
+
+        setTimeout(updateDraftIndicator, 500);
+
+        $(document).on('change', function() {
+        updateDraftIndicator();
+        });
+
+        if (typeof renderAllTables === 'function') {
+        var originalRenderAllTables = renderAllTables;
+        renderAllTables = function() {
+        originalRenderAllTables();
+        updateDraftIndicator();
+        };
+        }
+
+        // ============================================================
+        // MANUAL SAVE
+        // ============================================================
+        window.saveNow = function() {
+        if (typeof autoSaveDraft === 'function') {
+        autoSaveDraft();
+        toastr.success('تم حفظ المسودة بنجاح');
+        }
+        };
+
+        // ============================================================
+        // KEYBOARD SHORTCUTS
+        // ============================================================
+        $(document).on('keydown', function(e) {
+        if (e.ctrlKey && e.key === 's') {
+        e.preventDefault();
+        if (typeof autoSaveDraft === 'function') {
+        autoSaveDraft();
+        toastr.success('تم حفظ المسودة (Ctrl+S)');
+        }
+        }
+        });
+
+        console.log('📝 Daily Plan Create view initialized with draft management');
         });
     </script>
 }

@@ -1,6 +1,5 @@
 ﻿@{
-    var userFullname = User.FindFirst(SharedData.CustomeClaims.FullName)?.Value;
-
+    var userFullname = User.GetUserFullname();
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
     var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
 
@@ -39,7 +38,7 @@
 
     @await RenderSectionAsync("Styles", required: false)
     <style>
-            .skip-links{
+            .skip-links {
                 display: none !important;
             }
     </style>
@@ -48,15 +47,14 @@
 <body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
 
     @if (User.Identity.IsAuthenticated)
-        {
+    {
         <!-- Shared Calendar -->
         <div style="position:relative;float:left; margin-top: 5px">
             @await Component.InvokeAsync(
                 "SharedCalendar",
                 new { date = currentPlanDate })
         </div>
-        }
-      
+    }
 
     <!-- App Wrapper -->
     <div class="app-wrapper">
@@ -156,7 +154,6 @@
                         <div class="vr d-none d-sm-block" style="height:30px;"></div>
                     }
 
-
                     <!-- ========================================== -->
                     <!-- DATA MANAGEMENT DROPDOWN (LOOKUPS)         -->
                     <!-- ========================================== -->
@@ -221,14 +218,7 @@
                                 </a>
                             </li>
 
-                           
-
-                            <!-- Divider -->
                             <li><hr class="dropdown-divider my-0"></li>
-
-                         
-
-                          
                         </ul>
                     </li>
 
@@ -268,34 +258,13 @@
                                 </small>
                             </li>
 
-                            <!-- Divider -->
                             <li><hr class="dropdown-divider my-1"></li>
-
-                            <!-- Menu Items -->
-                            @* <li>
-                                <a asp-area="" asp-controller="Profile" asp-action="Index"
-                                   class="dropdown-item d-flex align-items-center gap-3 py-2">
-                                    <i class="fa-regular fa-user text-primary" style="width:20px;"></i>
-                                    <span>الملف الشخصي</span>
-                                    <i class="fa-regular fa-chevron-left text-muted me-auto" style="font-size:0.6rem;"></i>
-                                </a>
-                            </li>
-                            <li>
-                                <a asp-area="" asp-controller="Profile" asp-action="Settings"
-                                   class="dropdown-item d-flex align-items-center gap-3 py-2">
-                                    <i class="fa-regular fa-gear text-secondary" style="width:20px;"></i>
-                                    <span>الإعدادات</span>
-                                    <i class="fa-regular fa-chevron-left text-muted me-auto" style="font-size:0.6rem;"></i>
-                                </a>
-                            </li>
-
-                            <!-- Divider -->
-                            <li><hr class="dropdown-divider my-1"></li> *@
 
                             <!-- Logout -->
                             <li>
                                 <a asp-area="" asp-controller="Auth" asp-action="Logout"
-                                   class="dropdown-item d-flex align-items-center gap-3 py-2 text-danger">
+                                   class="dropdown-item d-flex align-items-center gap-3 py-2 text-danger"
+                                   id="logoutBtn">
                                     <i class="fa-solid fa-right-from-bracket" style="width:20px;"></i>
                                     <span>تسجيل الخروج</span>
                                     <i class="fa-regular fa-chevron-left text-danger me-auto" style="font-size:0.6rem;"></i>
@@ -306,6 +275,40 @@
                 </div>
             </div>
         </nav>
+
+        <!-- ============================================================
+             GLOBAL DRAFT NOTIFICATION
+             ============================================================ -->
+        <div id="globalDraftNotification" style="display:none;position:fixed;top:70px;right:20px;z-index:9999;max-width:400px;background:#fff;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,0.2);border-right:5px solid #ffc107;padding:15px 20px;direction:rtl;">
+            <div class="d-flex align-items-start">
+                <div class="flex-shrink-0">
+                    <i class="fa-solid fa-clock-rotate-left text-warning" style="font-size:24px;"></i>
+                </div>
+                <div class="flex-grow-1 me-3">
+                    <h6 class="mb-1 fw-bold" style="color:#1a1a1a;">
+                        <i class="fa-regular fa-file-lines me-1"></i>
+                        مسودة غير محفوظة
+                    </h6>
+                    <p class="mb-1" style="font-size:13px;color:#555;">
+                        لديك مسودة غير محفوظة للخطة اليومية
+                        <br>
+                        <span id="draftInfoText" style="font-size:12px;color:#888;"></span>
+                    </p>
+                    <div class="mt-2 d-flex gap-2">
+                        <a id="draftContinueBtn" href="#" class="btn btn-sm btn-warning" style="font-size:12px;padding:4px 15px;text-decoration:none;color:#000;">
+                            <i class="fa-solid fa-pen-to-square me-1"></i> استكمال
+                        </a>
+                        <button id="draftDiscardBtn" class="btn btn-sm btn-outline-danger" style="font-size:12px;padding:4px 15px;">
+                            <i class="fa-regular fa-trash-can me-1"></i> تجاهل
+                        </button>
+                        <button id="draftCloseBtn" class="btn btn-sm btn-outline-secondary" style="font-size:12px;padding:4px 15px;">
+                            <i class="fa-regular fa-times me-1"></i> إغلاق
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- Main Content -->
         <main class="app-main">
             <div class="app-content">
@@ -317,6 +320,13 @@
 
         <!-- Footer -->
         <partial name="_Footer" />
+
+        <!-- Draft Indicator -->
+        <div id="draftIndicator" style="display:none;position:fixed;bottom:10px;right:10px;z-index:9999;background:#ffc107;padding:5px 15px;border-radius:20px;font-size:12px;box-shadow:0 2px 10px rgba(0,0,0,0.2);">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            <span>مسودة غير محفوظة</span>
+        </div>
+
     </div>
 
     <!-- ============================================ -->
@@ -324,75 +334,115 @@
     <!-- ============================================ -->
     <partial name="_Scripts" />
 
+    <!-- ============================================================
+         DRAFT MANAGEMENT SCRIPTS
+         ============================================================ -->
+    <script src="~/js/draft-manager.js"></script>
+    <script src="~/js/draft-check.js"></script>
 
-    <!-- Swap Order Button Script -->
     <script>
-            $(document).ready(function() {
-                // ============================================================
-                // SWAP ORDER BUTTON
-                // ============================================================
-                $("#swapOrderBtn").on("click", function() {
-                    const btn = $(this);
-                    const planId = btn.data("planid");
+        $(document).ready(function() {
+        // ============================================================
+        // DRAFT INDICATOR - Update based on commitments
+        // ============================================================
+        function updateDraftIndicator() {
+        if (typeof commitments !== 'undefined' && commitments && commitments.length > 0) {
+        $('#draftIndicator').fadeIn(300);
+        } else {
+        $('#draftIndicator').fadeOut(300);
+        }
+        }
 
-                    if (!planId || planId === 0) {
-                        toastr.warning("يرجى حفظ الخطة أولاً");
-                        return;
-                    }
+        // Check for drafts on every page load
+        setTimeout(function() {
+        if (typeof DraftChecker !== 'undefined') {
+        DraftChecker.checkForDrafts();
+        }
+        }, 1500);
 
-                    // Show loading state
-                    btn.prop("disabled", true);
-                    btn.html('<i class="fa-solid fa-spinner fa-spin me-1"></i> جاري التبديل...');
+        // Also check when user comes back to tab
+        document.addEventListener('visibilitychange', function() {
+        if (!document.hidden && typeof DraftChecker !== 'undefined') {
+        setTimeout(function() {
+        DraftChecker.checkForDrafts();
+        }, 500);
+        }
+        });
 
-                    $.ajax({
-                        url: "/DailyPlan/ToggleInsideFirst",
-                        type: "POST",
-                        data: { planId: planId },
-                        success: function(response) {
-                            if (response.success) {
-                                // Update button state
-                                const isInsideFirst = response.isInsideFirst;
-                                btn.data("current", isInsideFirst ? "inside" : "outside");
+        // ============================================================
+        // SWAP ORDER BUTTON
+        // ============================================================
+        $("#swapOrderBtn").on("click", function() {
+        const btn = $(this);
+        const planId = btn.data("planid");
 
-                                // Update button appearance
-                                if (isInsideFirst) {
-                                    btn.removeClass("btn-outline-success").addClass("btn-outline-primary");
-                                    btn.find("#swapLabel").text("داخلي أولاً");
-                                } else {
-                                    btn.removeClass("btn-outline-primary").addClass("btn-outline-success");
-                                    btn.find("#swapLabel").text("خارجي أولاً");
-                                }
+        if (!planId || planId === 0) {
+        toastr.warning("يرجى حفظ الخطة أولاً");
+        return;
+        }
 
-                                toastr.success("تم تبديل ترتيب الالتزامات بنجاح");
+        btn.prop("disabled", true);
+        btn.html('<i class="fa-solid fa-spinner fa-spin me-1"></i> جاري التبديل...');
 
-                                // Refresh the page to show new order
-                                setTimeout(function() {
-                                    location.reload();
-                                }, 500);
-                            } else {
-                                toastr.error(response.message || "حدث خطأ أثناء التبديل");
-                                btn.html('<i class="fa-solid fa-arrows-up-down me-1"></i> <span id="swapLabel">' +
-                                        (btn.data("current") === "inside" ? "داخلي أولاً" : "خارجي أولاً") +
-                                        '</span>');
-                            }
-                        },
-                        error: function(xhr) {
-                            console.error("Error toggling order:", xhr);
-                            toastr.error("حدث خطأ أثناء التبديل");
-                            btn.html('<i class="fa-solid fa-arrows-up-down me-1"></i> <span id="swapLabel">' +
-                                    (btn.data("current") === "inside" ? "داخلي أولاً" : "خارجي أولاً") +
-                                    '</span>');
-                        },
-                        complete: function() {
-                            btn.prop("disabled", false);
-                        }
-                    });
-                });
-            });
+        $.ajax({
+        url: "/DailyPlan/ToggleInsideFirst",
+        type: "POST",
+        data: { planId: planId },
+        success: function(response) {
+        if (response.success) {
+        const isInsideFirst = response.isInsideFirst;
+        btn.data("current", isInsideFirst ? "inside" : "outside");
+
+        if (isInsideFirst) {
+        btn.removeClass("btn-outline-success").addClass("btn-outline-primary");
+        btn.find("#swapLabel").text("داخلي أولاً");
+        } else {
+        btn.removeClass("btn-outline-primary").addClass("btn-outline-success");
+        btn.find("#swapLabel").text("خارجي أولاً");
+        }
+
+        toastr.success("تم تبديل ترتيب الالتزامات بنجاح");
+
+        setTimeout(function() {
+        location.reload();
+        }, 500);
+        } else {
+        toastr.error(response.message || "حدث خطأ أثناء التبديل");
+        btn.html('<i class="fa-solid fa-arrows-up-down me-1"></i> <span id="swapLabel">' +
+        (btn.data("current") === "inside" ? "داخلي أولاً" : "خارجي أولاً") +
+        '</span>');
+        }
+        },
+        error: function(xhr) {
+        console.error("Error toggling order:", xhr);
+        toastr.error("حدث خطأ أثناء التبديل");
+        btn.html('<i class="fa-solid fa-arrows-up-down me-1"></i> <span id="swapLabel">' +
+        (btn.data("current") === "inside" ? "داخلي أولاً" : "خارجي أولاً") +
+        '</span>');
+        },
+        complete: function() {
+        btn.prop("disabled", false);
+        }
+        });
+        });
+
+        // ============================================================
+        // LOGOUT - Delete all drafts
+        // ============================================================
+        $('#logoutBtn').on('click', function(e) {
+        if (typeof DraftChecker !== 'undefined') {
+        DraftChecker.deleteAllDrafts();
+        }
+        });
+
+        console.log('📋 Layout initialized with draft management');
+        });
     </script>
+
     <!-- ============================================ -->
     <!-- SECTION SCRIPTS                              -->
     <!-- ============================================ -->
     @await RenderSectionAsync("Scripts", required: false)
+
 </body>
 </html>

@@ -93,9 +93,15 @@
             </a>
             <a asp-area="" asp-controller="DailyPlan" asp-action="Print"
                asp-route-id="@Model.Id"
+               target="_blank"
                class="btn btn-sm btn-success rounded-circle"
                title="طباعة" style="width:30px;height:30px;padding:0;display:flex;align-items:center;justify-content:center;">
                 <i class="fa-solid fa-print"></i>
+            </a>
+
+            <a href="@(Url.Action("ExportWord", "DailyPlan", new { id = Model.Id }))"
+               class="btn btn-success btn-sm  rounded-circle" title="تصدير word" target="_blank" style="width:30px;height:30px;padding:0;display:flex;align-items:center;justify-content:center;">
+                <i class="fa-solid fa-file-word"></i>
             </a>
         </div>
     }

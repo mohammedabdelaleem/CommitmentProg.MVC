@@ -251,7 +251,7 @@
 
                         <hr />
 
-                        <div class="d-flex justify-content-between">
+                        <div class="d-flex justify-content-between ">
 
                             <a asp-area=""
                                asp-controller="DailyPlan"
@@ -276,6 +276,11 @@
 
                                 طباعة
 
+                            </a>
+
+                            <a href="@(Url.Action("ExportWord", "DailyPlan", new { id = Model.DailyPlan.Id }))"
+                               class="btn btn-success btn-sm">
+                                <i class="fa-solid fa-file-word"></i> تصدير Word
                             </a>
 
                         </div>

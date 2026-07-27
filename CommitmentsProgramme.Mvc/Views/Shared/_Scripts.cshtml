@@ -1,5 +1,5 @@
 ﻿@* ============================================
-    SCRIPTS 
+    SCRIPTS
     ============================================ *@
 
 @* 1. JQUERY - Everything depends on this *@
@@ -51,52 +51,52 @@
 @* 11. SELECT2 INITIALIZATION *@
 <script>
     $(document).ready(function () {
-        // Initialize Select2 for all elements
-        function initSelect2() {
-            $(".select2").select2({
-                theme: "bootstrap-5",
-                width: "100%",
-                dir: "rtl",
-                placeholder: "اختر",
-                dropdownParent: $("#commitmentModal")
-            });
+    // Initialize Select2 for all elements
+    function initSelect2() {
+    $(".select2").select2({
+    theme: "bootstrap-5",
+    width: "100%",
+    dir: "rtl",
+    placeholder: "اختر",
+    dropdownParent: $("#commitmentModal")
+    });
 
-            $(".select2-multiple").select2({
-                theme: "bootstrap-5",
-                width: "100%",
-                dir: "rtl",
-                placeholder: "اختر",
-                closeOnSelect: false,
-                dropdownParent: $("#commitmentModal")
-            });
-        }
+    $(".select2-multiple").select2({
+    theme: "bootstrap-5",
+    width: "100%",
+    dir: "rtl",
+    placeholder: "اختر",
+    closeOnSelect: false,
+    dropdownParent: $("#commitmentModal")
+    });
+    }
 
-        initSelect2();
+    initSelect2();
 
-        // Re-initialize after modal opens
-        $("#commitmentModal").on("shown.bs.modal", function () {
-            $(".select2, .select2-multiple").each(function () {
-                $(this).select2({
-                    theme: "bootstrap-5",
-                    width: "100%",
-                    dir: "rtl",
-                    dropdownParent: $("#commitmentModal")
-                });
-            });
-        });
+    // Re-initialize after modal opens
+    $("#commitmentModal").on("shown.bs.modal", function () {
+    $(".select2, .select2-multiple").each(function () {
+    $(this).select2({
+    theme: "bootstrap-5",
+    width: "100%",
+    dir: "rtl",
+    dropdownParent: $("#commitmentModal")
+    });
+    });
+    });
 
-        // Re-initialize after AJAX content loads
-        $(document).on('ajaxComplete', function () {
-            $(".select2:not(.select2-hidden-accessible), .select2-multiple:not(.select2-hidden-accessible)")
-                .each(function () {
-                    $(this).select2({
-                        theme: "bootstrap-5",
-                        width: "100%",
-                        dir: "rtl",
-                        dropdownParent: $("#commitmentModal")
-                    });
-                });
-        });
+    // Re-initialize after AJAX content loads
+    $(document).on('ajaxComplete', function () {
+    $(".select2:not(.select2-hidden-accessible), .select2-multiple:not(.select2-hidden-accessible)")
+    .each(function () {
+    $(this).select2({
+    theme: "bootstrap-5",
+    width: "100%",
+    dir: "rtl",
+    dropdownParent: $("#commitmentModal")
+    });
+    });
+    });
     });
 </script>
 
@@ -105,102 +105,102 @@
     const SELECTOR_SIDEBAR_WRAPPER = '.sidebar-wrapper';
 
     const Default = {
-        scrollbarTheme: 'os-theme-light',
-        scrollbarAutoHide: 'leave',
-        scrollbarClickScroll: true
+    scrollbarTheme: 'os-theme-light',
+    scrollbarAutoHide: 'leave',
+    scrollbarClickScroll: true
     };
 
     document.addEventListener('DOMContentLoaded', function () {
-        const sidebarWrapper = document.querySelector(SELECTOR_SIDEBAR_WRAPPER);
-        const isMobile = window.innerWidth <= 992;
+    const sidebarWrapper = document.querySelector(SELECTOR_SIDEBAR_WRAPPER);
+    const isMobile = window.innerWidth <= 992;
 
-        if (sidebarWrapper &&
-            typeof OverlayScrollbarsGlobal !== "undefined" &&
-            OverlayScrollbarsGlobal.OverlayScrollbars &&
-            !isMobile) {
-            OverlayScrollbarsGlobal.OverlayScrollbars(sidebarWrapper, {
-                scrollbars: {
-                    theme: Default.scrollbarTheme,
-                    autoHide: Default.scrollbarAutoHide,
-                    clickScroll: Default.scrollbarClickScroll
-                }
-            });
-        }
+    if (sidebarWrapper &&
+    typeof OverlayScrollbarsGlobal !== "undefined" &&
+    OverlayScrollbarsGlobal.OverlayScrollbars &&
+    !isMobile) {
+    OverlayScrollbarsGlobal.OverlayScrollbars(sidebarWrapper, {
+    scrollbars: {
+    theme: Default.scrollbarTheme,
+    autoHide: Default.scrollbarAutoHide,
+    clickScroll: Default.scrollbarClickScroll
+    }
+    });
+    }
     });
 </script>
 
 @* 13. COLOR MODE TOGGLE *@
 <script>
     (() => {
-        'use strict';
+    'use strict';
 
-        const STORAGE_KEY = 'lte-theme';
+    const STORAGE_KEY = 'lte-theme';
 
-        const getStoredTheme = () => localStorage.getItem(STORAGE_KEY);
-        const setStoredTheme = (theme) => localStorage.setItem(STORAGE_KEY, theme);
+    const getStoredTheme = () => localStorage.getItem(STORAGE_KEY);
+    const setStoredTheme = (theme) => localStorage.setItem(STORAGE_KEY, theme);
 
-        const prefersDark = () => globalThis.matchMedia('(prefers-color-scheme: dark)').matches;
+    const prefersDark = () => globalThis.matchMedia('(prefers-color-scheme: dark)').matches;
 
-        const getPreferredTheme = () => {
-            const stored = getStoredTheme();
-            if (stored) return stored;
-            return prefersDark() ? 'dark' : 'light';
-        };
+    const getPreferredTheme = () => {
+    const stored = getStoredTheme();
+    if (stored) return stored;
+    return prefersDark() ? 'dark' : 'light';
+    };
 
-        const setTheme = (theme) => {
-            const resolved = theme === 'auto' ? (prefersDark() ? 'dark' : 'light') : theme;
-            document.documentElement.setAttribute('data-bs-theme', resolved);
-        };
+    const setTheme = (theme) => {
+    const resolved = theme === 'auto' ? (prefersDark() ? 'dark' : 'light') : theme;
+    document.documentElement.setAttribute('data-bs-theme', resolved);
+    };
 
-        setTheme(getPreferredTheme());
+    setTheme(getPreferredTheme());
 
-        const showActiveTheme = (theme) => {
-            document.querySelectorAll('[data-bs-theme-value]').forEach((el) => {
-                el.classList.remove('active');
-                el.setAttribute('aria-pressed', 'false');
-                const check = el.querySelector('.bi-check-lg');
-                if (check) check.classList.add('d-none');
-            });
-            const active = document.querySelector(`[data-bs-theme-value="${theme}"]`);
-            if (active) {
-                active.classList.add('active');
-                active.setAttribute('aria-pressed', 'true');
-                const check = active.querySelector('.bi-check-lg');
-                if (check) check.classList.remove('d-none');
-            }
-            document.querySelectorAll('[data-lte-theme-icon]').forEach((icon) => {
-                icon.classList.toggle('d-none', icon.dataset.lteThemeIcon !== theme);
-            });
-        };
+    const showActiveTheme = (theme) => {
+    document.querySelectorAll('[data-bs-theme-value]').forEach((el) => {
+    el.classList.remove('active');
+    el.setAttribute('aria-pressed', 'false');
+    const check = el.querySelector('.bi-check-lg');
+    if (check) check.classList.add('d-none');
+    });
+    const active = document.querySelector(`[data-bs-theme-value="${theme}"]`);
+    if (active) {
+    active.classList.add('active');
+    active.setAttribute('aria-pressed', 'true');
+    const check = active.querySelector('.bi-check-lg');
+    if (check) check.classList.remove('d-none');
+    }
+    document.querySelectorAll('[data-lte-theme-icon]').forEach((icon) => {
+    icon.classList.toggle('d-none', icon.dataset.lteThemeIcon !== theme);
+    });
+    };
 
-        globalThis.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-            const stored = getStoredTheme();
-            if (!stored || stored === 'auto') setTheme(getPreferredTheme());
-        });
+    globalThis.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    const stored = getStoredTheme();
+    if (!stored || stored === 'auto') setTheme(getPreferredTheme());
+    });
 
-        document.addEventListener('DOMContentLoaded', () => {
-            showActiveTheme(getPreferredTheme());
-            document.querySelectorAll('[data-bs-theme-value]').forEach((toggle) => {
-                toggle.addEventListener('click', () => {
-                    const theme = toggle.getAttribute('data-bs-theme-value');
-                    setStoredTheme(theme);
-                    setTheme(theme);
-                    showActiveTheme(theme);
-                });
-            });
-        });
+    document.addEventListener('DOMContentLoaded', () => {
+    showActiveTheme(getPreferredTheme());
+    document.querySelectorAll('[data-bs-theme-value]').forEach((toggle) => {
+    toggle.addEventListener('click', () => {
+    const theme = toggle.getAttribute('data-bs-theme-value');
+    setStoredTheme(theme);
+    setTheme(theme);
+    showActiveTheme(theme);
+    });
+    });
+    });
     })();
 </script>
 
-@* 14. CALENDAR INITIALIZATION - MOVED HERE *@
+@* 14. CALENDAR INITIALIZATION *@
 <script>
     $(document).ready(function () {
-        // Initialize mini calendar if container exists
-        if ($("#calendarContainer").length > 0 && $("#calendarContainer").children().length === 0) {
-            if (typeof loadMiniCalendar === 'function') {
-                loadMiniCalendar();
-            }
-        }
+    // Initialize mini calendar if container exists
+    if ($("#calendarContainer").length > 0 && $("#calendarContainer").children().length === 0) {
+    if (typeof loadMiniCalendar === 'function') {
+    loadMiniCalendar();
+    }
+    }
     });
 </script>
 

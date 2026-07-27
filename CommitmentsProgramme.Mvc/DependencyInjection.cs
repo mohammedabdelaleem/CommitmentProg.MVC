@@ -37,6 +37,7 @@ public static class DependencyInjection
         services.AddScoped<ICommitmentService, CommitmentService>();
         services.AddScoped<ISeniorDutyService, SeniorDutyService>();
         services.AddScoped<ICalendarService, CalendarService>();
+        services.AddScoped<IDraftService, DraftService>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         services.AddScoped<AuthService>();
@@ -97,8 +98,14 @@ public static class DependencyInjection
 
     private static IServiceCollection AddSessionConfig(this IServiceCollection services)
     {
-        services.AddSession();
-        services.AddHttpContextAccessor();
+        services.AddSession(options =>
+        {
+          options.IdleTimeout = TimeSpan.FromDays(7);
+          options.Cookie.HttpOnly = true;
+          options.Cookie.IsEssential = true;
+        });
+
+    services.AddHttpContextAccessor();
         services.AddDistributedMemoryCache(); // if any error happend at client , caching the session info at server not client
 
         return services;

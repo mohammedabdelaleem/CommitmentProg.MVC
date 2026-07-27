@@ -81,6 +81,15 @@
 
             </header>
 
+
+            <!-- Loading Overlay -->
+            <div class="loading-overlay" id="loadingOverlay">
+                <div class="loading-spinner"></div>
+                <div class="loading-text">جاري تصدير المستند...</div>
+            </div>
+
+
+
             @* ============================================================
                 DISPLAY ORDER BASED ON IsInsideFirst
                 ============================================================ *@
@@ -579,6 +588,16 @@
 
 
     <script> document.body.innerHTML = document.body.innerHTML.replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d] ); </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+        var exportLinks = document.querySelectorAll('a[href*="ExportWord"]');
+        exportLinks.forEach(function(link) {
+        link.addEventListener('click', function() {
+        document.getElementById('loadingOverlay').classList.add('active');
+        });
+        });
+        });
+    </script>
 </body>
 
 </html>

@@ -4,6 +4,8 @@
     let commitments = [];
     let editIndex = -1;
     let modal;
+    let isDraftRestored = false;
+    let isFormSubmitting = false;
 
     // ============================================================
     // Helper: Convert to Arabic numbers
@@ -13,11 +15,255 @@
         return num.toString().replace(/\d/g, d => arabicDigits[parseInt(d)]);
     }
 
+    // ============================================================
+    // Helper: Get current draft data with full display info
+    // ============================================================
+    function getDraftData() {
+        var planId = parseInt($('#planId').val()) || 0;
+        var planDate = $('#planDate').val();
+
+        return {
+            planId: planId,
+            planDate: planDate,
+            seniorOfficerId: parseInt($('#SeniorOfficerId').val()) || 0,
+            dutyOfficerId: parseInt($('#DutyOfficerId').val()) || 0,
+            isInsideFirst: $('#IsInsideFirst').is(':checked'),
+            commitments: commitments.map(function(c) {
+                return {
+                    id: c.id || 0,
+                    name: c.name || '',
+                    time: c.time || '',
+                    commitmentTypeId: c.commitmentTypeId || 0,
+                    commitmentTypeName: c.commitmentTypeName || '',
+                    priority: c.priority || 0,
+                    placeId: c.placeId || 0,
+                    placeName: c.placeName || '',
+                    isHiddenFromReport: c.isHiddenFromReport || false,
+                    attendances: c.attendances || '',
+                    branchIds: c.branchIds || [],
+                    branchNames: c.branchNames || []
+                };
+            })
+        };
+    }
+
+    // ============================================================
+    // Helper: Check if there are unsaved changes
+    // ============================================================
+    function hasUnsavedChanges() {
+        if (isFormSubmitting) {
+            return false;
+        }
+        return commitments && commitments.length > 0;
+    }
+
+    // ============================================================
+    // Helper: Auto-save draft
+    // ============================================================
+    function autoSaveDraft() {
+        if (typeof DraftManager !== 'undefined' && DraftManager.autoSave) {
+            var planId = parseInt($('#planId').val()) || 0;
+            var planDate = $('#planDate').val();
+
+            if (commitments && commitments.length > 0) {
+                DraftManager.autoSave(planId, planDate, getDraftData);
+                updateDraftIndicator();
+            } else {
+                DraftManager.delete(planId, planDate);
+                updateDraftIndicator();
+            }
+        }
+    }
+
+    // ============================================================
+    // Helper: Delete draft
+    // ============================================================
+    function deleteDraft() {
+        if (typeof DraftManager !== 'undefined') {
+            var planId = parseInt($('#planId').val()) || 0;
+            var planDate = $('#planDate').val();
+            DraftManager.delete(planId, planDate);
+        }
+    }
+
+    // ============================================================
+    // Helper: Update draft indicator
+    // ============================================================
+    function updateDraftIndicator() {
+        if (typeof commitments !== 'undefined' && commitments && commitments.length > 0) {
+            $('#draftIndicator').fadeIn(300);
+        } else {
+            $('#draftIndicator').fadeOut(300);
+        }
+    }
+
+    // ============================================================
+    // Helper: Apply draft data to the view
+    // ============================================================
+    function applyDraftData(draftData) {
+        if (isDraftRestored) return;
+
+        console.log('📝 Applying draft data:', draftData);
+
+        // Restore commitments from draft
+        commitments = draftData.commitments.map(function(c) {
+            var typeName = c.commitmentTypeId === 1 ? 'داخلي' : 'خارجي';
+
+            // Use stored placeName and branchNames if available
+            var placeName = c.placeName || '';
+            var branchNames = c.branchNames || [];
+
+            return {
+                id: c.id || 0,
+                name: c.name || '',
+                time: c.time || '',
+                commitmentTypeId: c.commitmentTypeId || 0,
+                commitmentTypeName: c.commitmentTypeName || typeName,
+                priority: c.priority || 0,
+                placeId: c.placeId || 0,
+                placeName: placeName,
+                isHiddenFromReport: c.isHiddenFromReport || false,
+                attendances: c.attendances || '',
+                branchIds: c.branchIds || [],
+                branchNames: branchNames
+            };
+        });
+
+        // Restore officer selections
+        if (draftData.seniorOfficerId) {
+            $('#SeniorOfficerId').val(draftData.seniorOfficerId).trigger('change');
+        }
+        if (draftData.dutyOfficerId) {
+            $('#DutyOfficerId').val(draftData.dutyOfficerId).trigger('change');
+        }
+        if (draftData.isInsideFirst !== undefined) {
+            $('#IsInsideFirst').prop('checked', draftData.isInsideFirst);
+            $('#IsInsideFirstHidden').val(draftData.isInsideFirst ? 'true' : 'false');
+        }
+
+        // Render the tables
+        renderAllTables();
+
+        // Fetch missing display data if needed
+        fetchMissingDisplayData();
+
+        // Mark as restored
+        isDraftRestored = true;
+
+        toastr.info('تم استعادة المسودة المحفوظة محلياً', 'مسودة', {
+            timeOut: 5000,
+            closeButton: true
+        });
+
+        updateDraftIndicator();
+    }
+
+    // ============================================================
+    // Helper: Fetch missing display data from server
+    // ============================================================
+    function fetchMissingDisplayData() {
+        // Check if we need to fetch data
+        var needsFetch = false;
+
+        // Check for missing place names
+        for (var i = 0; i < commitments.length; i++) {
+            var c = commitments[i];
+            if (c.placeId > 0 && !c.placeName) {
+                needsFetch = true;
+                break;
+            }
+            if (c.branchIds && c.branchIds.length > 0 && (!c.branchNames || c.branchNames.length === 0)) {
+                needsFetch = true;
+                break;
+            }
+        }
+
+        if (!needsFetch) return;
+
+        // Collect IDs
+        var placeIds = commitments
+            .filter(c => c.placeId > 0 && !c.placeName)
+            .map(c => c.placeId);
+
+        var branchIds = [];
+        commitments.forEach(c => {
+            if (c.branchIds && c.branchIds.length > 0 && (!c.branchNames || c.branchNames.length === 0)) {
+                c.branchIds.forEach(id => {
+                    if (!branchIds.includes(id)) {
+                        branchIds.push(id);
+                    }
+                });
+            }
+        });
+
+        // If no data to fetch, return
+        if (placeIds.length === 0 && branchIds.length === 0) return;
+
+        // Fetch from server
+        $.ajax({
+            url: '/DailyPlan/GetLookupData',
+            type: 'GET',
+            data: {
+                placeIds: placeIds.join(','),
+                branchIds: branchIds.join(',')
+            },
+            success: function(response) {
+                if (response.success) {
+                    // Update place names
+                    if (response.places) {
+                        commitments.forEach(c => {
+                            if (c.placeId > 0 && response.places[c.placeId]) {
+                                c.placeName = response.places[c.placeId];
+                            }
+                        });
+                    }
+
+                    // Update branch names
+                    if (response.branches) {
+                        commitments.forEach(c => {
+                            if (c.branchIds && c.branchIds.length > 0) {
+                                c.branchNames = c.branchIds
+                                    .map(function(id) { return response.branches[id]; })
+                                    .filter(function(name) { return name; });
+                            }
+                        });
+                    }
+
+                    // Re-render to show updated names
+                    renderAllTables();
+                }
+            },
+            error: function() {
+                console.warn('Failed to fetch lookup data');
+            }
+        });
+    }
+
+    // ============================================================
+    // DOM Ready
+    // ============================================================
     $(document).ready(function () {
         // =====================
-        // BOOTSTRAP MODAL
+        // BOOTSTRAP MODAL - Safe initialization
         // =====================
-        modal = new bootstrap.Modal(document.getElementById("commitmentModal"));
+        try {
+            var modalElement = document.getElementById("commitmentModal");
+            if (modalElement && typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+                modal = new bootstrap.Modal(modalElement);
+            } else {
+                var $modal = $('#commitmentModal');
+                modal = {
+                    show: function() { $modal.modal('show'); },
+                    hide: function() { $modal.modal('hide'); }
+                };
+            }
+        } catch (e) {
+            var $modal = $('#commitmentModal');
+            modal = {
+                show: function() { $modal.modal('show'); },
+                hide: function() { $modal.modal('hide'); }
+            };
+        }
 
         // =====================
         // SELECT2 INIT
@@ -41,12 +287,12 @@
         }
 
         // =====================
-        // LOAD EDIT DATA
+        // LOAD EDIT DATA FROM SERVER
         // =====================
         @if (Model.Commitments != null && Model.Commitments.Count > 0)
         {
                     <text>
-                                commitments = @Html.Raw(
+                                var serverCommitments = @Html.Raw(
                                                                                                         JsonSerializer.Serialize(
                                                                                                                         Model.Commitments,
                                                                                                                         new JsonSerializerOptions
@@ -55,8 +301,53 @@
                                                                                                                         }
                                                                                                         )
                                                                                         );
-                                renderAllTables();
+                                $('#serverTimestamp').val(new Date().toISOString());
+                                console.log('📋 Server data loaded:', serverCommitments.length, 'commitments');
                     </text>
+        }
+        else
+        {
+                    <text>
+                                var serverCommitments = [];
+                                console.log('📋 No server data loaded');
+                    </text>
+        }
+
+        // =====================
+        // CHECK FOR DRAFT - BEFORE loading server data
+        // =====================
+        var planId = parseInt($('#planId').val()) || 0;
+        var planDate = $('#planDate').val();
+        var existingDraft = null;
+
+        if (typeof DraftManager !== 'undefined') {
+            existingDraft = DraftManager.load(planId, planDate);
+        }
+
+        if (existingDraft && existingDraft.data && existingDraft.data.commitments && existingDraft.data.commitments.length > 0) {
+            console.log('📝 Draft exists, using draft data instead of server');
+            applyDraftData(existingDraft.data);
+        } else {
+            console.log('📝 No draft found, using server data');
+            if (typeof serverCommitments !== 'undefined' && serverCommitments && serverCommitments.length > 0) {
+                commitments = serverCommitments.map(function(c) {
+                    return {
+                        id: c.id || 0,
+                        name: c.name || '',
+                        time: c.time || '',
+                        commitmentTypeId: c.commitmentTypeId || 0,
+                        commitmentTypeName: c.commitmentTypeName || (c.commitmentTypeId === 1 ? 'داخلي' : 'خارجي'),
+                        priority: c.priority || 0,
+                        placeId: c.placeId || 0,
+                        placeName: c.placeName || '',
+                        isHiddenFromReport: c.isHiddenFromReport || false,
+                        attendances: c.attendances || '',
+                        branchIds: c.branchIds || [],
+                        branchNames: c.branchNames || []
+                    };
+                });
+                renderAllTables();
+            }
         }
 
         // =====================
@@ -65,7 +356,11 @@
         $("#btnAddCommitment").on("click", function () {
             clearModal();
             editIndex = -1;
-            modal.show();
+            if (modal && modal.show) {
+                modal.show();
+            } else {
+                $('#commitmentModal').modal('show');
+            }
         });
 
         // =====================
@@ -100,7 +395,6 @@
                 }
             }
 
-            // Validate priority is a number
             const priority = parseInt($("#cPriority").val());
             if (isNaN(priority) || priority < 1) {
                 toastr.error("من فضلك أدخل أولوية صحيحة (رقم أكبر من 0)");
@@ -121,7 +415,6 @@
 
             if (!validateCommitment()) return;
 
-            // Get time in 24-hour format (HTML5 time input returns HH:mm)
             let timeValue = $("#cTime").val() || "";
             let formattedTime = timeValue;
             if (timeValue && timeValue.includes(':')) {
@@ -135,7 +428,6 @@
                 }
             }
 
-            // Get branch IDs from multi-select
             const branchIds = ($("#cBranches").val() || []).map(Number);
             const branchNames = $("#cBranches option:selected")
                 .map(function () { return $(this).text().trim(); })
@@ -144,7 +436,7 @@
             const commitment = {
                 id: editIndex >= 0 ? commitments[editIndex].id : 0,
                 name: $("#cName").val(),
-                time: formattedTime + ":00", // Store with seconds for database
+                time: formattedTime + ":00",
                 commitmentTypeId: Number($("#cType").val()),
                 commitmentTypeName: $("#cType option:selected").text().trim(),
                 priority: Number($("#cPriority").val()),
@@ -163,8 +455,15 @@
             }
 
             renderAllTables();
-            modal.hide();
+
+            if (modal && modal.hide) {
+                modal.hide();
+            } else {
+                $('#commitmentModal').modal('hide');
+            }
+
             toastr.success('تم حفظ الالتزام بنجاح');
+            autoSaveDraft();
         });
 
         // =====================
@@ -188,6 +487,7 @@
                     commitments.splice(index, 1);
                     renderAllTables();
                     toastr.success('تم حذف الالتزام بنجاح');
+                    autoSaveDraft();
                 }
             });
         });
@@ -202,7 +502,6 @@
 
             $("#cName").val(c.name || '');
 
-            // Set time in 24-hour format for the time input (HH:mm)
             if (c.time) {
                 let timeForInput = c.time;
                 if (timeForInput.includes(':') && timeForInput.split(':').length >= 2) {
@@ -224,14 +523,16 @@
             $("#cType").val(c.commitmentTypeId?.toString() || '').trigger('change');
             $("#cPlace").val(c.placeId?.toString() || '').trigger('change');
 
-            // Set branches (multi-select)
             const branchIds = (c.branchIds || []).map(id => id.toString());
             $("#cBranches").val(branchIds).trigger('change');
 
-            // Set attendances text
             $("#cAttendances").val(c.attendances || '');
 
-            modal.show();
+            if (modal && modal.show) {
+                modal.show();
+            } else {
+                $('#commitmentModal').modal('show');
+            }
         });
 
         // =====================
@@ -244,6 +545,7 @@
 
             if (commitmentId === 0) {
                 commitments[index].isHiddenFromReport = checkbox.is(":checked");
+                autoSaveDraft();
                 return;
             }
 
@@ -263,6 +565,7 @@
                             ? "تم إخفاء الالتزام من التقرير"
                             : "تم إظهار الالتزام في التقرير"
                     );
+                    autoSaveDraft();
                 },
                 error: function () {
                     checkbox.prop("checked", !checkbox.prop("checked"));
@@ -275,15 +578,69 @@
         // SUBMIT FORM
         // =====================
         $("#dailyPlanForm").on("submit", function () {
+            isFormSubmitting = true;
             generateHiddenInputs();
+            deleteDraft();
             return true;
         });
 
+        // =====================
+        // AUTO-SAVE ON FIELD CHANGES
+        // =====================
+        $(document).on('change', '#SeniorOfficerId, #DutyOfficerId, #IsInsideFirst', function() {
+            autoSaveDraft();
+        });
+
+        // =====================
+        // SETUP NAVIGATION WARNING
+        // =====================
+        setupNavigationWarning();
+
+        console.log('📝 Daily Plan Create view initialized');
+        console.log('📝 Commitments loaded:', commitments ? commitments.length : 0);
+
     }); // END OF $(document).ready
 
-    // =====================
+    // ============================================================
+    // NAVIGATION WARNING
+    // ============================================================
+    function setupNavigationWarning() {
+        window.addEventListener('beforeunload', function(e) {
+            if (isFormSubmitting) {
+                return;
+            }
+            if (hasUnsavedChanges()) {
+                e.preventDefault();
+                e.returnValue = 'لديك تعديلات غير محفوظة. هل تريد مغادرة الصفحة؟';
+                return e.returnValue;
+            }
+        });
+
+        document.addEventListener('click', function(e) {
+            const link = e.target.closest('a');
+            if (!link) return;
+
+            const href = link.getAttribute('href');
+            if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
+
+            if (isFormSubmitting) {
+                return;
+            }
+
+            if (href.startsWith('/') || href.startsWith(window.location.origin)) {
+                if (hasUnsavedChanges()) {
+                    e.preventDefault();
+                    if (confirm('لديك تعديلات غير محفوظة. هل تريد مغادرة الصفحة؟')) {
+                        window.location.href = href;
+                    }
+                }
+            }
+        });
+    }
+
+    // ============================================================
     // RENDER TABLES
-    // =====================
+    // ============================================================
     function renderTable(tbodySelector, filter, emptyMessage) {
         const tbody = $(tbodySelector);
         tbody.empty();
@@ -302,7 +659,6 @@
             return;
         }
 
-        // Sort by priority then time
         data.sort((a, b) => {
             if (a.priority !== b.priority) {
                 return a.priority - b.priority;
@@ -331,7 +687,6 @@
             "لا توجد التزامات خارج الوحدة"
         );
 
-        // Update counts
         const insideCount = commitments.filter(c => c.commitmentTypeName === "داخلي").length;
         const outsideCount = commitments.filter(c => c.commitmentTypeName === "خارجي").length;
 
@@ -339,13 +694,14 @@
         if ($("#outsideCount").length) $("#outsideCount").text(outsideCount);
 
         generateHiddenInputs();
+        autoSaveDraft();
+        updateDraftIndicator();
     }
 
-    // =====================
-    // APPEND ROW - Full commitment name, Arabic time, 24-hour format
-    // =====================
+    // ============================================================
+    // APPEND ROW
+    // ============================================================
     function appendRow(tbody, c, index) {
-        // Format time in 24-hour format with Arabic numbers
         let timeDisplay = '';
         if (c.time) {
             if (c.time.includes(':') && c.time.split(':').length >= 2) {
@@ -363,15 +719,13 @@
             }
         }
 
-        // FULL NAME - NO TRUNCATION
         const name = c.name ? c.name.replace(/</g, '&lt;').replace(/>/g, '&gt;') : '';
         const placeName = c.placeName ? c.placeName.replace(/</g, '&lt;').replace(/>/g, '&gt;') : '';
 
-        // Branches
         let branchesHtml = '';
         if (c.branchNames && c.branchNames.length > 0) {
             branchesHtml = '<div class="d-flex flex-wrap gap-0">';
-            c.branchNames.forEach(branch => {
+            c.branchNames.forEach(function(branch) {
                 const safeBranch = branch.replace(/</g, '&lt;').replace(/>/g, '&gt;');
                 branchesHtml += `<span class="badge bg-info" style="font-size:0.55rem;padding:0.05rem 0.25rem;">${safeBranch}</span>`;
             });
@@ -380,7 +734,6 @@
             branchesHtml = '<span class="text-muted" style="font-size:0.55rem;">—</span>';
         }
 
-        // Attendances
         let attendancesHtml = '';
         if (c.attendances && c.attendances.trim() !== '') {
             attendancesHtml = `<div class="attendances-text">${c.attendances.replace(/\n/g, '<br>')}</div>`;
@@ -434,9 +787,9 @@
         `);
     }
 
-    // =====================
+    // ============================================================
     // CLEAR MODAL
-    // =====================
+    // ============================================================
     function clearModal() {
         $("#cName").val("");
         $("#cTime").val("");
@@ -455,13 +808,13 @@
         }
     }
 
-    // =====================
+    // ============================================================
     // HIDDEN INPUTS
-    // =====================
+    // ============================================================
     function generateHiddenInputs() {
         let html = "";
 
-        commitments.forEach((c, i) => {
+        commitments.forEach(function(c, i) {
             html += `
                 <input type="hidden" name="Commitments[${i}].Id" value="${c.id || 0}" />
                 <input type="hidden" name="Commitments[${i}].Name" value="${c.name || ''}" />
@@ -473,7 +826,7 @@
                 <input type="hidden" name="Commitments[${i}].Attendances" value="${c.attendances || ''}" />
             `;
 
-            (c.branchIds || []).forEach(b => {
+            (c.branchIds || []).forEach(function(b) {
                 html += `<input type="hidden" name="Commitments[${i}].BranchIds" value="${b}" />`;
             });
         });
