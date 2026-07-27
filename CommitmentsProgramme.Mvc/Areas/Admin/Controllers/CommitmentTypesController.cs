@@ -2,7 +2,7 @@
 namespace CommitmentsProgramme.Mvc.Areas.Admin.Controllers
 {
     [Area(DefaultRoles.Admin)]
-    [Authorize(Roles = DefaultRoles.Admin)]
+    [Authorize(Roles = $"{DefaultRoles.Admin},{DefaultRoles.DailyPlanner}")]
     public class CommitmentTypesController(IUnitOfWork unitOfWork) : Controller
     {
         private readonly IUnitOfWork _unitOfWork = unitOfWork;

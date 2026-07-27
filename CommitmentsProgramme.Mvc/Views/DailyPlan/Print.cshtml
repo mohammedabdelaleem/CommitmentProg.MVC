@@ -26,7 +26,7 @@
         if (string.IsNullOrWhiteSpace(attendances))
             return new List<string>();
 
-        return attendances.Split(',', StringSplitOptions.RemoveEmptyEntries)
+        return attendances.Split('-', StringSplitOptions.RemoveEmptyEntries)
                                  .Select(a => a.Trim())
                                  .ToList();
     }

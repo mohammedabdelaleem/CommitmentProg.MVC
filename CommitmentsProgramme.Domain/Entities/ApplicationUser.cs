@@ -19,7 +19,15 @@ public class ApplicationUser : IdentityUser
   [Display(Name = "الحساب معطل")]
   public bool IsDisabled { get; set; }
 
-  public DateTime CreatedAt { get; set; }
+  public DateTime? CreatedAt { get; set; } = DateTime.UtcNow;
+
+  [MaxLength(150)]
+  public string CreatedBy { get; set; } = "Admin";
+
+  public DateTime? UpdatedAt { get; set; }
+
+  [MaxLength(150)]
+  public string UpdatedBy { get; set; } 
 
   [Display(Name = "السيرة الذاتية")]
   public string? Bio { get; set; }

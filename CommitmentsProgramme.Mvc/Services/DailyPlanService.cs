@@ -58,13 +58,13 @@ public class DailyPlanService(IUnitOfWork unitOfWork,
       IsInsideFirst = plan.IsInsideFirst,
       SeniorOfficer = new OfficerInfoVm
       {
-        Name = plan.SeniorOfficer.FullMilitaryName(),
-        PhoneNumber = plan.SeniorOfficer.PhoneNumber
+        Name = plan.SeniorOfficerId > 0 ? plan.SeniorOfficer.FullMilitaryName() : "لا يوجد " ,
+        PhoneNumber = plan.SeniorOfficerId > 0 ? plan.SeniorOfficer.PhoneNumber : "لا يوجد"
       },
       DutyOfficer = new OfficerInfoVm
       {
-        Name = plan.DutyOfficer.FullMilitaryName(),
-        PhoneNumber = plan.DutyOfficer.PhoneNumber
+        Name = plan.DutyOfficerId > 0 ? plan.DutyOfficer.FullMilitaryName() : "لا يوجد ",
+        PhoneNumber = plan.DutyOfficerId > 0 ? plan.DutyOfficer.PhoneNumber : "لا يوجد "
       }
     };
 
