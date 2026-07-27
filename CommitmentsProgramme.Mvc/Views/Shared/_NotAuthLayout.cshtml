@@ -1,0 +1,148 @@
+﻿@{
+    var userFullname = User.GetUserFullname();
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+}
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <title>
+        @(string.IsNullOrWhiteSpace(ViewData["Title"]?.ToString()) ? "ادارة الالتزامات" : ViewData["Title"])
+    </title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#007bff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)" />
+
+    <meta name="title" content="ادارة البرنامج" />
+    <meta name="author" content="Eng Mohammed Abdelaleem Abdeldaym EMAA©️" />
+    <meta name="description"
+          content="AdminLTE is a Free Bootstrap 5 Admin Dashboard, 30 example pages using Vanilla JS. Fully accessible with WCAG 2.1 AA compliance." />
+    <meta name="keywords"
+          content="bootstrap 5, bootstrap, bootstrap 5 admin dashboard, bootstrap 5 dashboard, bootstrap 5 charts, bootstrap 5 calendar, bootstrap 5 datepicker, bootstrap 5 tables, bootstrap 5 datatable, vanilla js datatable, colorlibhq, colorlibhq dashboard, colorlibhq admin dashboard, accessible admin panel, WCAG compliant" />
+
+    <meta name="supported-color-schemes" content="light dark" />
+
+    <!-- ============================================ -->
+    <!-- STYLES - Loaded in _Styles.cshtml partial    -->
+    <!-- ============================================ -->
+    <partial name="_Styles" />
+
+    @await RenderSectionAsync("Styles", required: false)
+    <style>
+            .skip-links {
+                display: none !important;
+            }
+    </style>
+</head>
+
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+
+    <!-- App Wrapper -->
+    <div class="app-wrapper">
+        <!-- Navbar -->
+        <nav class="app-header navbar navbar-expand bg-body border-bottom shadow-sm pe-3 mb-2">
+            <div class="container-fluid d-flex justify-content-between align-items-center gap-3">
+
+                <!-- Brand / Logo -->
+                <div class="d-flex align-items-center gap-2">
+                    <div class="brand-icon d-none d-sm-flex align-items-center justify-content-center rounded-circle bg-primary text-white">
+                        <i class="fa-solid fa-clipboard-list"></i>
+                    </div>
+                    <div class="brand-text">
+                        <div class="fw-bold fs-5 text-primary lh-1">
+                            منظومة الإلتزامات
+                        </div>
+                        <small class="d-none d-md-block" style="font-size:0.6rem;letter-spacing:0.3px;opacity:0.7;display:block;margin-top:-2px;">
+                            جهاز الخدمات العامة للقوات المسلحة
+                        </small>
+                    </div>
+                </div>
+
+                <!-- Center: Date Badge -->
+                <div class="d-none d-lg-flex align-items-center gap-4">
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2" style="font-size:0.8rem;">
+                        <i class="fa-regular fa-calendar-check me-1"></i>
+                        @DateTime.Now.ToString("dddd، dd MMMM yyyy", new System.Globalization.CultureInfo("ar-EG")).ToArabic()
+                    </span>
+                </div>
+
+                <!-- Right Side -->
+                <div class="d-flex align-items-center gap-2 gap-sm-3">
+
+                    <!-- Theme Toggle -->
+                    <li class="nav-item dropdown" style="list-style:none;">
+                        <a class="nav-link theme-toggle-btn rounded-circle d-flex align-items-center justify-content-center"
+                           href="#" id="bd-theme" data-bs-toggle="dropdown"
+                           aria-expanded="false" title="تغيير المظهر">
+                            <i class="bi bi-sun-fill theme-icon" data-lte-theme-icon="light"></i>
+                            <i class="bi bi-moon-fill theme-icon d-none" data-lte-theme-icon="dark"></i>
+                            <i class="bi bi-circle-half theme-icon d-none" data-lte-theme-icon="auto"></i>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-2" style="min-width:180px;border-radius:12px;">
+                            <li>
+                                <button class="dropdown-item d-flex align-items-center gap-2 py-2" data-bs-theme-value="light">
+                                    <i class="bi bi-sun-fill text-warning"></i>
+                                    <span class="flex-grow-1">الوضع النهاري</span>
+                                    <i class="bi bi-check-lg text-primary d-none"></i>
+                                </button>
+                            </li>
+                            <li>
+                                <button class="dropdown-item d-flex align-items-center gap-2 py-2" data-bs-theme-value="dark">
+                                    <i class="bi bi-moon-fill text-primary"></i>
+                                    <span class="flex-grow-1">الوضع الليلي</span>
+                                    <i class="bi bi-check-lg text-primary d-none"></i>
+                                </button>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <button class="dropdown-item d-flex align-items-center gap-2 py-2" data-bs-theme-value="auto">
+                                    <i class="bi bi-circle-half text-secondary"></i>
+                                    <span class="flex-grow-1">تلقائي</span>
+                                    <i class="bi bi-check-lg text-primary d-none"></i>
+                                </button>
+                            </li>
+                        </ul>
+                    </li>
+
+                    <!-- Divider -->
+                    <div class="vr d-none d-sm-block" style="height:30px;"></div>
+
+                    <!-- Login Button -->
+                    <a asp-area="" asp-controller="Auth" asp-action="Login"
+                       class="btn btn-sm btn-outline-primary rounded-3 d-flex align-items-center gap-1 px-3 py-1 border-1"
+                       style="font-size:0.75rem;">
+                        <i class="fa-solid fa-sign-in-alt me-1"></i>
+                        <span>تسجيل الدخول</span>
+                    </a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="app-main">
+            <div class="app-content">
+                <div class="container-fluid">
+                    @RenderBody()
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <partial name="_Footer" />
+    </div>
+
+    <!-- ============================================ -->
+    <!-- SCRIPTS - Loaded in _Scripts.cshtml partial  -->
+    <!-- ============================================ -->
+    <partial name="_Scripts" />
+
+    <!-- ============================================ -->
+    <!-- SECTION SCRIPTS                              -->
+    <!-- ============================================ -->
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>
