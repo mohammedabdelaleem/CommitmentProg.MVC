@@ -9,7 +9,7 @@ public class CommitmentVm
   [Required(ErrorMessage = "عنوان الالتزام مطلوب")]
   public string Name { get; set; } = string.Empty;
 
-  public TimeOnly? Time { get; set; }
+  public string? Time { get; set; }
 
   [Required(ErrorMessage = "نوع الالتزام مطلوب")]
   public int CommitmentTypeId { get; set; }

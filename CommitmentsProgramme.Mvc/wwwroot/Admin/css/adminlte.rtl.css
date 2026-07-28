@@ -15211,6 +15211,7 @@ html.maximized-card {
   margin: 0;
   font-size: 1.1rem;
   font-weight: 400;
+  padding-right:10px;
 }
 
 .btn-tool {

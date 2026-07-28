@@ -1,10 +1,39 @@
-﻿namespace CommitmentsProgramme.Mvc.Services;
+﻿using Microsoft.IdentityModel.Tokens;
+
+namespace CommitmentsProgramme.Mvc.Services;
 
 public class DailyPlanService(IUnitOfWork unitOfWork,
     ICommitmentService commitmentService) : IDailyPlanService
 {
   private readonly IUnitOfWork _unitOfWork = unitOfWork;
   private readonly ICommitmentService _commitmentService = commitmentService;
+
+  // ============================================================
+  // HELPER: Convert TimeOnly? to string (HH:mm)
+  // ============================================================
+  private static string? TimeToString(TimeOnly? time)
+  {
+    return time.HasValue ? time.Value.ToString("HH:mm") : null;
+  }
+
+  // ============================================================
+  // HELPER: Convert string to TimeOnly?
+  // ============================================================
+  private static TimeOnly? StringToTime(string? timeStr)
+  {
+    if (string.IsNullOrEmpty(timeStr))
+      return null;
+
+    // Try parsing with seconds (HH:mm:ss)
+    if (TimeOnly.TryParse(timeStr, out var parsedTime))
+      return parsedTime;
+
+    // Try parsing without seconds (HH:mm)
+    if (TimeOnly.TryParseExact(timeStr, "HH:mm", null, System.Globalization.DateTimeStyles.None, out var parsedTimeNoSeconds))
+      return parsedTimeNoSeconds;
+
+    return null;
+  }
 
   public async Task<SharedCalendarVm> GetSharedCalendarVm(
       DateOnly? date = null,
@@ -47,7 +76,7 @@ public class DailyPlanService(IUnitOfWork unitOfWork,
       return new DailyPlanDetailsVm()
       {
         PlanDate = DateOnly.FromDateTime(DateTime.Now),
-        IsInsideFirst = true // Default
+        IsInsideFirst = true
       };
     }
 
@@ -58,13 +87,13 @@ public class DailyPlanService(IUnitOfWork unitOfWork,
       IsInsideFirst = plan.IsInsideFirst,
       SeniorOfficer = new OfficerInfoVm
       {
-        Name = plan.SeniorOfficerId > 0 ? plan.SeniorOfficer.FullMilitaryName() : "لا يوجد " ,
+        Name = plan.SeniorOfficerId > 0 ? plan.SeniorOfficer.FullMilitaryName() : "لا يوجد",
         PhoneNumber = plan.SeniorOfficerId > 0 ? plan.SeniorOfficer.PhoneNumber : "لا يوجد"
       },
       DutyOfficer = new OfficerInfoVm
       {
-        Name = plan.DutyOfficerId > 0 ? plan.DutyOfficer.FullMilitaryName() : "لا يوجد ",
-        PhoneNumber = plan.DutyOfficerId > 0 ? plan.DutyOfficer.PhoneNumber : "لا يوجد "
+        Name = plan.DutyOfficerId > 0 ? plan.DutyOfficer.FullMilitaryName() : "لا يوجد",
+        PhoneNumber = plan.DutyOfficerId > 0 ? plan.DutyOfficer.PhoneNumber : "لا يوجد"
       }
     };
 
@@ -74,14 +103,17 @@ public class DailyPlanService(IUnitOfWork unitOfWork,
         {
           Id = c.Id,
           Name = c.Name,
-          Time = c.Time,
+          // ============================================================
+          //Convert TimeOnly? to string (HH:mm)
+          // ============================================================
+          Time = TimeToString(c.Time),
           CommitmentTypeId = c.CommitmentTypeId,
           CommitmentTypeName = c.CommitmentType.Name,
           IsHiddenFromReport = c.IsHiddenFromReport,
           Priority = c.Priority,
           PlaceId = c.PlaceId,
           PlaceName = c.Place.Name,
-          Attendances = c.Attendances ?? string.Empty, // Now just a string
+          Attendances = c.Attendances ?? string.Empty,
           BranchIds = c.CommitmentBranches
                 .Select(x => x.BranchId)
                 .ToList(),
@@ -183,14 +215,17 @@ public class DailyPlanService(IUnitOfWork unitOfWork,
         {
           Id = c.Id,
           Name = c.Name,
-          Time = c.Time,
+          // ============================================================
+          // ✅ FIX: Convert TimeOnly? to string (HH:mm)
+          // ============================================================
+          Time = TimeToString(c.Time),
           IsHiddenFromReport = c.IsHiddenFromReport,
           CommitmentTypeId = c.CommitmentTypeId,
           CommitmentTypeName = c.CommitmentType.Name,
           Priority = c.Priority,
           PlaceId = c.PlaceId,
           PlaceName = c.Place.Name,
-          Attendances = c.Attendances ?? string.Empty, 
+          Attendances = c.Attendances ?? string.Empty,
           BranchIds = c.CommitmentBranches
                 .Select(x => x.BranchId)
                 .ToList(),
@@ -244,8 +279,11 @@ public class DailyPlanService(IUnitOfWork unitOfWork,
           Priority = c.Priority,
           Name = c.Name,
           PlaceName = c.Place.Name,
+          // ============================================================
+          // ✅ FIX: Keep Time as TimeOnly? (will be formatted in view)
+          // ============================================================
           Time = c.Time,
-          Attendances = c.Attendances ?? string.Empty, // Now just a string
+          Attendances = c.Attendances ?? string.Empty,
           Branches = c.CommitmentBranches
                 .Select(x => x.Branch.Name)
                 .ToList()
@@ -260,8 +298,11 @@ public class DailyPlanService(IUnitOfWork unitOfWork,
           Priority = c.Priority,
           Name = c.Name,
           PlaceName = c.Place.Name,
+          // ============================================================
+          // ✅ FIX: Keep Time as TimeOnly? (will be formatted in view)
+          // ============================================================
           Time = c.Time,
-          Attendances = c.Attendances ?? string.Empty, // Now just a string
+          Attendances = c.Attendances ?? string.Empty,
           Branches = c.CommitmentBranches
                 .Select(x => x.Branch.Name)
                 .ToList()
@@ -285,21 +326,26 @@ public class DailyPlanService(IUnitOfWork unitOfWork,
       {
         PlanDate = vm.PlanDate,
         IsInsideFirst = vm.IsInsideFirst,
-        SeniorOfficerId = vm.SeniorOfficerId,
-        DutyOfficerId = vm.DutyOfficerId
+        SeniorOfficerId = vm.SeniorOfficerId ?? 0,
+        DutyOfficerId = vm.DutyOfficerId ?? 0
       };
 
       foreach (var c in vm.Commitments ?? [])
       {
+        // ============================================================
+        // ✅ FIX: Convert time string to TimeOnly using helper
+        // ============================================================
+        var timeValue = StringToTime(c.Time);
+
         var commitment = new Commitment
         {
           Name = c.Name,
-          Time = c.Time,
+          Time = timeValue,
           CommitmentTypeId = c.CommitmentTypeId,
           Priority = c.Priority,
           PlaceId = c.PlaceId,
           IsHiddenFromReport = c.IsHiddenFromReport,
-          Attendances = c.Attendances ?? string.Empty, // Store as string
+          Attendances = c.Attendances ?? string.Empty,
           CreatedDate = DateTime.UtcNow,
           CreatedBy = userFullName,
           CommitmentBranches = (c.BranchIds ?? [])
@@ -340,8 +386,8 @@ public class DailyPlanService(IUnitOfWork unitOfWork,
       // Update header
       plan.PlanDate = vm.PlanDate;
       plan.IsInsideFirst = vm.IsInsideFirst;
-      plan.SeniorOfficerId = vm.SeniorOfficerId;
-      plan.DutyOfficerId = vm.DutyOfficerId;
+      plan.SeniorOfficerId = vm.SeniorOfficerId ?? 0;
+      plan.DutyOfficerId = vm.DutyOfficerId ?? 0;
 
       // Remove old commitments
       var commitmentsToDelete = plan.Commitments.ToList();
@@ -351,15 +397,20 @@ public class DailyPlanService(IUnitOfWork unitOfWork,
       // Recreate commitments
       foreach (var c in vm.Commitments ?? [])
       {
+        // ============================================================
+        // ✅ FIX: Convert time string to TimeOnly using helper
+        // ============================================================
+        var timeValue = StringToTime(c.Time);
+
         var commitment = new Commitment
         {
           Name = c.Name,
-          Time = c.Time,
+          Time = timeValue,
           CommitmentTypeId = c.CommitmentTypeId,
           Priority = c.Priority,
           PlaceId = c.PlaceId,
           IsHiddenFromReport = c.IsHiddenFromReport,
-          Attendances = c.Attendances ?? string.Empty, // Store as string
+          Attendances = c.Attendances ?? string.Empty,
           UpdatedDate = DateTime.UtcNow,
           UpdatedBy = userFullName,
           CommitmentBranches = (c.BranchIds ?? [])

@@ -1,4 +1,10 @@
-﻿using CommitmentsProgramme.Mvc.ViewModels.Admin;
+﻿using CommitmentsProgramme.Common;
+using CommitmentsProgramme.Mvc.ViewModels.Admin;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 
 namespace CommitmentsProgramme.Mvc.Areas.Admin.Controllers;
 
@@ -23,9 +29,6 @@ public class UserController : Controller
     _logger = logger;
   }
 
-  // ============================================================
-  // INDEX - List all users with filters
-  // ============================================================
   // ============================================================
   // INDEX - List all users with filters
   // ============================================================
@@ -69,6 +72,9 @@ public class UserController : Controller
       }
     }
 
+    // ============================================================
+    // Apply role filter
+    // ============================================================
     if (!string.IsNullOrWhiteSpace(roleFilter))
     {
       var usersInRole = await _userManager.GetUsersInRoleAsync(roleFilter);
@@ -166,7 +172,7 @@ public class UserController : Controller
         PhoneNumberConfirmed = true,
         IsDisabled = false,
         CreatedAt = DateTime.UtcNow,
-        CreatedBy = User.GetUserFullname()
+        CreatedBy = User.GetUserFullname() ?? "Admin"
       };
 
       var result = await _userManager.CreateAsync(user, model.Password);
@@ -227,7 +233,6 @@ public class UserController : Controller
       Email = user.Email,
       PhoneNumber = user.PhoneNumber,
       FullName = user.FullName,
-      
       IsDisabled = user.IsDisabled,
       SelectedRoles = userRoles.ToList(),
       AvailableRoles = allRoles.Select(r => new SelectListItem
@@ -258,7 +263,7 @@ public class UserController : Controller
       user.FullName = model.FullName;
       user.IsDisabled = model.IsDisabled;
       user.UpdatedAt = DateTime.UtcNow;
-      user.UpdatedBy = User.GetUserFullname();
+      user.UpdatedBy = User.GetUserFullname() ?? "Admin";
 
       var result = await _userManager.UpdateAsync(user);
       if (result.Succeeded)
@@ -317,9 +322,9 @@ public class UserController : Controller
     {
       // Soft delete - just disable
       user.IsDisabled = true;
-      user.LockoutEnd = DateTime.UtcNow.AddYears(100); // Effectively lock forever
+      user.LockoutEnd = DateTime.UtcNow.AddYears(100);
       user.UpdatedAt = DateTime.UtcNow;
-      user.UpdatedBy = User.GetUserFullname();
+      user.UpdatedBy = User.GetUserFullname() ?? "Admin";
 
       await _userManager.UpdateAsync(user);
       await _signInManager.RefreshSignInAsync(user);
@@ -330,38 +335,6 @@ public class UserController : Controller
     catch (Exception ex)
     {
       _logger.LogError(ex, $"Failed to disable user {user.UserName}");
-      return Json(new { success = false, message = Messages.ErrorRemoveItem });
-    }
-  }
-
-  // ============================================================
-  // PERMANENT DELETE (Hard Delete)
-  // ============================================================
-  [HttpPost]
-  [ValidateAntiForgeryToken]
-  public async Task<IActionResult> PermanentDelete(string id)
-  {
-    if (string.IsNullOrEmpty(id))
-      return Json(new { success = false, message = Messages.ItemNotFound });
-
-    var user = await _userManager.FindByIdAsync(id);
-    if (user == null)
-      return Json(new { success = false, message = Messages.ItemNotFound });
-
-    try
-    {
-      var result = await _userManager.DeleteAsync(user);
-      if (result.Succeeded)
-      {
-        _logger.LogInformation($"User {user.UserName} permanently deleted by {User.GetUserFullname()}");
-        return Json(new { success = true, message = "تم حذف المستخدم نهائياً" });
-      }
-
-      return Json(new { success = false, message = "حدث خطأ أثناء حذف المستخدم" });
-    }
-    catch (Exception ex)
-    {
-      _logger.LogError(ex, $"Failed to delete user {user.UserName}");
       return Json(new { success = false, message = Messages.ErrorRemoveItem });
     }
   }
@@ -393,7 +366,7 @@ public class UserController : Controller
     }
 
     user.UpdatedAt = DateTime.UtcNow;
-    user.UpdatedBy = User.GetUserFullname();
+    user.UpdatedBy = User.GetUserFullname() ?? "Admin";
     await _userManager.UpdateAsync(user);
     await _signInManager.RefreshSignInAsync(user);
 
@@ -417,7 +390,8 @@ public class UserController : Controller
     var model = new ResetPasswordVm
     {
       UserId = user.Id,
-      UserName = user.UserName
+      UserName = user.UserName,
+      FullName = user.FullName
     };
 
     return View(model);
@@ -458,6 +432,11 @@ public class UserController : Controller
         await _userManager.UpdateAsync(user);
       }
 
+      // Update user metadata
+      user.UpdatedAt = DateTime.UtcNow;
+      user.UpdatedBy = User.GetUserFullname() ?? "Admin";
+      await _userManager.UpdateAsync(user);
+
       // Force sign out if user is currently logged in
       await _signInManager.RefreshSignInAsync(user);
 
@@ -491,7 +470,7 @@ public class UserController : Controller
     user.LockoutEnd = DateTime.UtcNow;
     user.AccessFailedCount = 0;
     user.UpdatedAt = DateTime.UtcNow;
-    user.UpdatedBy = User.GetUserFullname();
+    user.UpdatedBy = User.GetUserFullname() ?? "Admin";
 
     await _userManager.UpdateAsync(user);
     await _signInManager.RefreshSignInAsync(user);
@@ -564,6 +543,11 @@ public class UserController : Controller
       TempData["success"] = $"تم إضافة دور {request.RoleName} للمستخدم";
     }
 
+    // Update user metadata
+    user.UpdatedAt = DateTime.UtcNow;
+    user.UpdatedBy = User.GetUserFullname() ?? "Admin";
+    await _userManager.UpdateAsync(user);
+
     _logger.LogInformation($"User {user.UserName} role {request.RoleName} toggled by {User.GetUserFullname()}");
     return RedirectToAction(nameof(Index));
   }
@@ -601,7 +585,8 @@ public class UserController : Controller
         createdDate = user.CreatedAt?.ToString("yyyy-MM-dd HH:mm"),
         createdBy = user.CreatedBy,
         updatedDate = user.UpdatedAt?.ToString("yyyy-MM-dd HH:mm"),
-        updatedBy = user.UpdatedBy
+        updatedBy = user.UpdatedBy,
+        bio = user.Bio
       }
     });
   }

@@ -5,6 +5,7 @@ public class ResetPasswordVm
 {
   public string UserId { get; set; }
   public string UserName { get; set; }
+  public string FullName { get; set; }
 
   [Required(ErrorMessage = "كلمة المرور الجديدة مطلوبة")]
   [StringLength(100, ErrorMessage = "كلمة المرور يجب أن تكون على الأقل {2} أحرف", MinimumLength = 6)]

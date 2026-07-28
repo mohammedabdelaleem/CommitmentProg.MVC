@@ -3,21 +3,10 @@
 @{
     Layout = null;
 
-    string ArabicTime(TimeOnly? time)
+    string DisplayTime(TimeOnly? time)
     {
-        if (time == null)
-            return "";
-
-        var dt = DateTime.Today.Add(time.Value.ToTimeSpan());
-
-        int hour = dt.Hour % 12;
-
-        if (hour == 0)
-            hour = 12;
-
-        string period = dt.Hour >= 12 ? "م" : "ص";
-
-        return $"{hour:00}:{dt:mm}{period}";
+        if (time == null) return "";
+        return time.Value.ToString("HH:mm");
     }
 
     // Helper to split attendances string into list
@@ -26,7 +15,7 @@
         if (string.IsNullOrWhiteSpace(attendances))
             return new List<string>();
 
-        return attendances.Split('-', StringSplitOptions.RemoveEmptyEntries)
+        return attendances.Split(',', StringSplitOptions.RemoveEmptyEntries)
                                  .Select(a => a.Trim())
                                  .ToList();
     }
@@ -81,14 +70,11 @@
 
             </header>
 
-
             <!-- Loading Overlay -->
             <div class="loading-overlay" id="loadingOverlay">
                 <div class="loading-spinner"></div>
                 <div class="loading-text">جاري تصدير المستند...</div>
             </div>
-
-
 
             @* ============================================================
                 DISPLAY ORDER BASED ON IsInsideFirst
@@ -138,7 +124,7 @@
 
                                     <td>@insideIndex.ToString().ToArabic()</td>
 
-                                    <td>@ArabicTime(item?.Time).ToArabic()</td>
+                                    <td>@DisplayTime(item.Time).ToArabic()</td>
 
                                     <td class="text-cell">
                                         @item?.Name
@@ -249,7 +235,7 @@
 
                                     <td>@outsideIndex.ToString().ToArabic()</td>
 
-                                    <td>@ArabicTime(item?.Time).ToArabic()</td>
+                                    <td>@DisplayTime(item.Time).ToArabic()</td>
 
                                     <td class="text-cell">
                                         @item?.Name
@@ -362,7 +348,7 @@
 
                                     <td>@outsideIndex.ToString().ToArabic()</td>
 
-                                    <td>@ArabicTime(item?.Time).ToArabic()</td>
+                                    <td>@DisplayTime(item.Time).ToArabic()</td>
 
                                     <td class="text-cell">
                                         @item?.Name
@@ -473,7 +459,7 @@
 
                                     <td>@insideIndex.ToString().ToArabic()</td>
 
-                                    <td>@ArabicTime(item?.Time).ToArabic()</td>
+                                    <td>@DisplayTime(item.Time).ToArabic()</td>
 
                                     <td class="text-cell">
                                         @item?.Name
@@ -585,7 +571,6 @@
             </table>
         </div>
     </main>
-
 
     <script> document.body.innerHTML = document.body.innerHTML.replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d] ); </script>
     <script>

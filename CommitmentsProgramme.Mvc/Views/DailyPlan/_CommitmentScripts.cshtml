@@ -16,6 +16,31 @@
     }
 
     // ============================================================
+    // Helper: Validate time format (HH:mm)
+    // ============================================================
+    function isValidTime(timeStr) {
+        if (!timeStr) return false;
+        var timeRegex = /^([0-1][0-9]|2[0-3]):[0-5][0-9]$/;
+        return timeRegex.test(timeStr);
+    }
+
+    // ============================================================
+    // Helper: Format time to HH:mm
+    // ============================================================
+    function formatTime(timeStr) {
+        if (!timeStr) return '';
+        if (timeStr.includes(':') && timeStr.split(':').length >= 2) {
+            const parts = timeStr.split(':');
+            const hours = parseInt(parts[0]);
+            const minutes = parseInt(parts[1]);
+            if (!isNaN(hours) && !isNaN(minutes) && hours >= 0 && hours <= 23 && minutes >= 0 && minutes <= 59) {
+                return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+            }
+        }
+        return timeStr.substring(0, 5);
+    }
+
+    // ============================================================
     // Helper: Get current draft data with full display info
     // ============================================================
     function getDraftData() {
@@ -286,31 +311,86 @@
             });
         }
 
+        // ============================================================
+        // ✅ TIME INPUT - Auto-format and validate (24-hour format)
+        // ============================================================
+        $('.time-input').on('input', function() {
+            var value = $(this).val();
+
+            // Remove any non-numeric characters except colon
+            value = value.replace(/[^0-9:]/g, '');
+
+            // Auto-insert colon after 2 digits
+            if (value.length >= 2 && !value.includes(':')) {
+                var hours = value.substring(0, 2);
+                var minutes = value.substring(2, 4);
+                if (minutes) {
+                    value = hours + ':' + minutes;
+                } else {
+                    value = hours;
+                }
+            }
+
+            // Limit to 5 characters (HH:mm)
+            if (value.length > 5) {
+                value = value.substring(0, 5);
+            }
+
+            $(this).val(value);
+
+            // Validate on input
+            if (value.length === 5) {
+                if (isValidTime(value)) {
+                    $(this).removeClass('is-invalid').addClass('is-valid');
+                } else {
+                    $(this).removeClass('is-valid').addClass('is-invalid');
+                }
+            } else {
+                $(this).removeClass('is-valid is-invalid');
+            }
+        });
+
+        $('.time-input').on('blur', function() {
+            var value = $(this).val();
+
+            if (!value) {
+                $(this).removeClass('is-valid is-invalid');
+                return;
+            }
+
+            if (isValidTime(value)) {
+                $(this).removeClass('is-invalid').addClass('is-valid');
+            } else {
+                $(this).removeClass('is-valid').addClass('is-invalid');
+                toastr.warning('يرجى إدخال الوقت بصيغة 24 ساعة (HH:mm) مثال: 19:19');
+            }
+        });
+
         // =====================
         // LOAD EDIT DATA FROM SERVER
         // =====================
         @if (Model.Commitments != null && Model.Commitments.Count > 0)
         {
-                    <text>
-                                var serverCommitments = @Html.Raw(
-                                                                                                        JsonSerializer.Serialize(
-                                                                                                                        Model.Commitments,
-                                                                                                                        new JsonSerializerOptions
-                                                                                                                        {
-                                                                                                                                    PropertyNamingPolicy = JsonNamingPolicy.CamelCase
-                                                                                                                        }
-                                                                                                        )
-                                                                                        );
-                                $('#serverTimestamp').val(new Date().toISOString());
-                                console.log('📋 Server data loaded:', serverCommitments.length, 'commitments');
-                    </text>
+                        <text>
+                                        var serverCommitments = @Html.Raw(
+                                                                                                                                                                                                                        JsonSerializer.Serialize(
+                                                                                                                                                                                                                                                        Model.Commitments,
+                                                                                                                                                                                                                                                        new JsonSerializerOptions
+                                                                                                                                                                                                                                                        {
+                                                                                                                                                                                                                                                                        PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                        )
+                                                                                                                                                                                        );
+                                        $('#serverTimestamp').val(new Date().toISOString());
+                                        console.log('📋 Server data loaded:', serverCommitments.length, 'commitments');
+                        </text>
         }
         else
         {
-                    <text>
-                                var serverCommitments = [];
-                                console.log('📋 No server data loaded');
-                    </text>
+                        <text>
+                                        var serverCommitments = [];
+                                        console.log('📋 No server data loaded');
+                        </text>
         }
 
         // =====================
@@ -369,7 +449,7 @@
         function validateCommitment() {
             const validations = [
                 { selector: "#cName", message: "من فضلك أدخل عنوان الالتزام" },
-                { selector: "#cTime", message: "من فضلك اختر وقت الالتزام" },
+                { selector: "#cTime", message: "من فضلك أدخل الوقت بصيغة 24 ساعة (HH:mm)" },
                 { selector: "#cType", message: "من فضلك اختر نوع الالتزام" },
                 { selector: "#cPriority", message: "من فضلك اختر الأولوية" },
                 { selector: "#cPlace", message: "من فضلك اختر المكان" },
@@ -395,6 +475,15 @@
                 }
             }
 
+            // ✅ Validate time format (HH:mm)
+            var timeValue = $("#cTime").val();
+            if (timeValue && !isValidTime(timeValue)) {
+                toastr.error("من فضلك أدخل الوقت بصيغة 24 ساعة صحيحة (مثال: 19:19)");
+                $("#cTime").focus();
+                return false;
+            }
+
+            // Validate priority is a number
             const priority = parseInt($("#cPriority").val());
             if (isNaN(priority) || priority < 1) {
                 toastr.error("من فضلك أدخل أولوية صحيحة (رقم أكبر من 0)");
@@ -415,16 +504,23 @@
 
             if (!validateCommitment()) return;
 
+            // ============================================================
+            // ✅ FIX: Get time from text input (already in HH:mm format)
+            // ============================================================
             let timeValue = $("#cTime").val() || "";
-            let formattedTime = timeValue;
-            if (timeValue && timeValue.includes(':')) {
-                const parts = timeValue.split(':');
-                if (parts.length === 2) {
+            let formattedTime = "";
+
+            if (timeValue) {
+                // Validate and format time
+                if (isValidTime(timeValue)) {
+                    const parts = timeValue.split(':');
                     const hours = parseInt(parts[0]);
                     const minutes = parseInt(parts[1]);
-                    if (!isNaN(hours) && !isNaN(minutes) && hours >= 0 && hours <= 23 && minutes >= 0 && minutes <= 59) {
-                        formattedTime = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
-                    }
+                    formattedTime = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+                } else {
+                    toastr.error("يرجى إدخال الوقت بصيغة 24 ساعة صحيحة (مثال: 19:19)");
+                    $("#cTime").focus();
+                    return;
                 }
             }
 
@@ -436,7 +532,7 @@
             const commitment = {
                 id: editIndex >= 0 ? commitments[editIndex].id : 0,
                 name: $("#cName").val(),
-                time: formattedTime + ":00",
+                time: formattedTime ? formattedTime + ":00" : "", // Store with seconds for database (HH:mm:ss)
                 commitmentTypeId: Number($("#cType").val()),
                 commitmentTypeName: $("#cType option:selected").text().trim(),
                 priority: Number($("#cPriority").val()),
@@ -502,17 +598,12 @@
 
             $("#cName").val(c.name || '');
 
+            // ============================================================
+            // ✅ FIX: Load time in HH:mm format (24-hour)
+            // ============================================================
             if (c.time) {
-                let timeForInput = c.time;
-                if (timeForInput.includes(':') && timeForInput.split(':').length >= 2) {
-                    const parts = timeForInput.split(':');
-                    const hours = parseInt(parts[0]);
-                    const minutes = parseInt(parts[1]);
-                    if (!isNaN(hours) && !isNaN(minutes)) {
-                        timeForInput = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
-                    }
-                }
-                $("#cTime").val(timeForInput);
+                var timeDisplay = formatTime(c.time);
+                $("#cTime").val(timeDisplay);
             } else {
                 $("#cTime").val("");
             }
@@ -699,23 +790,17 @@
     }
 
     // ============================================================
-    // APPEND ROW
+    // APPEND ROW - Display time in 24-hour format
     // ============================================================
     function appendRow(tbody, c, index) {
+        // ============================================================
+        // ✅ FIX: Display time in 24-hour format (HH:mm) with Arabic numbers
+        // ============================================================
         let timeDisplay = '';
         if (c.time) {
-            if (c.time.includes(':') && c.time.split(':').length >= 2) {
-                const parts = c.time.split(':');
-                const hours = parseInt(parts[0]);
-                const minutes = parseInt(parts[1]);
-                if (!isNaN(hours) && !isNaN(minutes)) {
-                    const timeStr = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
-                    timeDisplay = toArabicNumber(timeStr);
-                } else {
-                    timeDisplay = toArabicNumber(c.time.substring(0, 5));
-                }
-            } else {
-                timeDisplay = toArabicNumber(c.time.substring(0, 5));
+            var formattedTime = formatTime(c.time);
+            if (formattedTime) {
+                timeDisplay = toArabicNumber(formattedTime);
             }
         }
 

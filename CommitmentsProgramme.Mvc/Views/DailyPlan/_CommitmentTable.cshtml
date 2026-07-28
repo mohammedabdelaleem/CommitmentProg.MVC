@@ -27,9 +27,9 @@
                         <span class="badge time-badge">
                             @{
                                 string timeDisplay = "";
-                                if (item.Time.HasValue)
+                                if (!string.IsNullOrEmpty(item.Time))
                                 {
-                                    timeDisplay = item.Time.Value.ToString("HH:mm");
+                                    timeDisplay = item.Time;
                                 }
                             }
                             @timeDisplay.ToArabic()

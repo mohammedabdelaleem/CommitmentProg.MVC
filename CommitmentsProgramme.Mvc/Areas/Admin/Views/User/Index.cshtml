@@ -13,48 +13,39 @@
             padding: 3px 10px;
             border-radius: 20px;
         }
-
         .user-actions {
             display: flex;
             gap: 5px;
             flex-wrap: wrap;
             justify-content: center;
         }
-
-            .user-actions .btn {
-                padding: 4px 8px;
-                font-size: 0.75rem;
-            }
-
+        .user-actions .btn {
+            padding: 4px 8px;
+            font-size: 0.75rem;
+        }
         .filter-section {
             padding: 15px;
             border-radius: 8px;
             margin-bottom: 20px;
             border: 1px solid #e9ecef;
         }
-
-            .filter-section .form-group {
-                margin-bottom: 0;
-            }
-
+        .filter-section .form-group {
+            margin-bottom: 0;
+        }
         .pagination-container {
             margin-top: 20px;
         }
-
         .pagination {
             justify-content: center;
         }
-
         .page-link {
             color: #0d6efd;
             cursor: pointer;
         }
-
         .page-item.active .page-link {
             background-color: #0d6efd;
             border-color: #0d6efd;
         }
-
         .role-badge {
             display: inline-block;
             padding: 4px 12px;
@@ -63,78 +54,63 @@
             font-size: 0.7rem;
             font-weight: 600;
         }
-
-            .role-badge.admin {
-                background: #dc3545;
-                color: white;
-            }
-
-            .role-badge.dailyplanner {
-                background: #0d6efd;
-                color: white;
-            }
-
-            .role-badge.seniorofficer {
-                background: #198754;
-                color: white;
-            }
-
-            .role-badge.dutyofficer {
-                background: #fd7e14;
-                color: white;
-            }
-
-            .role-badge.assistantofficer {
-                background: #6f42c1;
-                color: white;
-            }
-
-            .role-badge.default {
-                background: #6c757d;
-                color: white;
-            }
-
+        .role-badge.admin {
+            background: #dc3545;
+            color: white;
+        }
+        .role-badge.dailyplanner {
+            background: #0d6efd;
+            color: white;
+        }
+        .role-badge.seniorofficer {
+            background: #198754;
+            color: white;
+        }
+        .role-badge.dutyofficer {
+            background: #fd7e14;
+            color: white;
+        }
+        .role-badge.assistantofficer {
+            background: #6f42c1;
+            color: white;
+        }
+        .role-badge.default {
+            background: #6c757d;
+            color: white;
+        }
         .no-data-message {
             padding: 40px 15px;
             text-align: center;
         }
-
-            .no-data-message i {
-                font-size: 3.5rem;
-                color: #dee2e6;
-                margin-bottom: 15px;
-                display: block;
-            }
-
-            .no-data-message h5 {
-                color: #495057;
-                margin-bottom: 5px;
-                font-weight: 600;
-            }
-
-            .no-data-message p {
-                color: #adb5bd;
-                font-size: 0.9rem;
-            }
-
+        .no-data-message i {
+            font-size: 3.5rem;
+            color: #dee2e6;
+            margin-bottom: 15px;
+            display: block;
+        }
+        .no-data-message h5 {
+            color: #495057;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        .no-data-message p {
+            color: #adb5bd;
+            font-size: 0.9rem;
+        }
         .table-container {
             min-height: 200px;
         }
-        /* Fix for DataTables */
-        .dataTables_wrapper .dataTables_filter {
-            text-align: left;
+        .user-info-cell {
+            display: flex;
+            flex-direction: column;
         }
-
-        .dataTables_wrapper .dataTables_length {
-            text-align: right;
+        .user-info-cell .username {
+            font-weight: 600;
+            color: #0d6efd;
         }
-
-        .dataTables_wrapper .dataTables_info {
-            text-align: right;
-        }
-
-        .dataTables_wrapper .dataTables_paginate {
-            text-align: left;
+        .user-info-cell .fullname {
+            font-size: 0.8rem;
+            color: #6c757d;
         }
     </style>
 }
@@ -198,10 +174,10 @@
                         <table id="usersTable" class="table table-bordered table-hover datatable" data-title="المستخدمين">
                             <thead class="table-dark">
                                 <tr>
-                                    <th style="width:20%;">المستخدم</th>
+                                    <th style="width:18%;">المستخدم</th>
                                     <th style="width:20%;">البريد الإلكتروني</th>
-                                    <th style="width:15%;">رقم الهاتف</th>
-                                    <th style="width:20%;">الصلاحيات</th>
+                                    <th style="width:12%;">رقم الهاتف</th>
+                                    <th style="width:25%;">الصلاحيات</th>
                                     <th style="width:10%;">الحالة</th>
                                     <th style="width:15%;" class="no-sort no-export">الإجراءات</th>
                                 </tr>
@@ -212,12 +188,16 @@
                                     @foreach (var item in Model)
                                     {
                                         var isLocked = item.User.LockoutEnd != null && item.User.LockoutEnd > DateTime.UtcNow;
-                                        var isActive = !isLocked && !item.User.IsDisabled;
 
                                         <tr data-id="@item.User.Id">
                                             <td>
-                                                <div class="fw-bold">@item.User.UserName</div>
-                                                <small class="text-muted">@item.User.FullName</small>
+                                                <div class="user-info-cell">
+                                                    <span class="username">@item.User.UserName</span>
+                                                    @if (!string.IsNullOrEmpty(item.User.FullName))
+                                                    {
+                                                        <span class="fullname">@item.User.FullName</span>
+                                                    }
+                                                </div>
                                             </td>
                                             <td>@item.User.Email</td>
                                             <td>@item.User.PhoneNumber</td>
@@ -597,19 +577,5 @@
         }
         });
         }
-
-        // ============================================================
-        // FIX: Ensure DataTables handles empty state properly
-        // ============================================================
-        $(document).ready(function() {
-        // If table has no data rows, disable DataTables features
-        var $table = $('#usersTable');
-        var hasDataRows = $table.find('tbody tr:not(.no-data-row)').length > 0;
-
-        if (!hasDataRows) {
-        // Table has no data - keep it simple
-        $table.addClass('no-data-table');
-        }
-        });
     </script>
 }

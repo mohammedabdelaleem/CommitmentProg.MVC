@@ -14,9 +14,15 @@
     <partial name="_AdminStyles" />
 
     @await RenderSectionAsync("Styles", required: false)
+    <style>
+            .skip-links{
+              display:none;
+            }
+    </style>
 </head>
 
 <body class="hold-transition sidebar-mini layout-fixed sidebar-expand-lg">
+
     <div class="app-wrapper">
         <!-- Header -->
         <partial name="_AdminHeader" />

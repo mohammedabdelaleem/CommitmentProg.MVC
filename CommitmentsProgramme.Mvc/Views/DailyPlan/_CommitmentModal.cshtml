@@ -13,17 +13,22 @@
 
             <div class="modal-body">
                 <div class="row g-3">
-                    <!-- Priority - Small Width -->
+                    <!-- Priority -->
                     <div class="col-md-2">
                         <label class="form-label required">الأولوية</label>
                         <input id="cPriority" type="number" class="form-control" min="1" max="100" placeholder="1" />
                     </div>
 
-                    <!-- Time - 24-hour format -->
+                    <!-- ============================================================
+                         ✅ FIX: Time as text input (24-hour format)
+                         ============================================================ -->
                     <div class="col-md-3">
                         <label class="form-label required">الوقت</label>
-                        <input id="cTime" type="time" class="form-control" step="60" />
-                        <small class="text-muted">صيغة 24 ساعة (مثال: 23:12)</small>
+                        <input id="cTime" type="text" class="form-control time-input"
+                               placeholder="HH:mm (مثال: 19:19)"
+                               maxlength="5"
+                               pattern="[0-9]{2}:[0-9]{2}" />
+                        <small class="text-muted">صيغة 24 ساعة (مثال: 19:19)</small>
                     </div>
 
                     <!-- Name -->
@@ -47,7 +52,7 @@
                         </select>
                     </div>
 
-                    <!-- Place - Select from Lookup -->
+                    <!-- Place -->
                     <div class="col-md-4">
                         <label class="form-label required">المكان</label>
                         <select id="cPlace" class="form-select select2">
@@ -70,7 +75,7 @@
                         </div>
                     </div>
 
-                    <!-- Branches - Select from Lookup (Multi-select) -->
+                    <!-- Branches -->
                     <div class="col-md-6">
                         <label class="form-label required">الفروع</label>
                         <select id="cBranches" multiple class="form-select select2-multiple">
@@ -82,7 +87,7 @@
                         <small class="text-muted">يمكنك اختيار أكثر من فرع</small>
                     </div>
 
-                    <!-- Attendances - Textarea -->
+                    <!-- Attendances -->
                     <div class="col-md-6">
                         <label class="form-label">الحضور</label>
                         <textarea id="cAttendances" class="form-control" rows="3" placeholder="أدخل أسماء الحضور..."></textarea>
@@ -104,3 +109,61 @@
         </div>
     </div>
 </div>
+
+<!-- ============================================================
+     TIME INPUT VALIDATION SCRIPT
+     ============================================================ -->
+<script>
+    $(document).ready(function() {
+        // ============================================================
+        // TIME INPUT - Auto-format and validate (24-hour format)
+        // ============================================================
+        $('.time-input').on('input', function() {
+            var value = $(this).val();
+
+            // Remove any non-numeric characters except colon
+            value = value.replace(/[^0-9:]/g, '');
+
+            // Auto-insert colon after 2 digits
+            if (value.length >= 2 && !value.includes(':')) {
+                var hours = value.substring(0, 2);
+                var minutes = value.substring(2, 4);
+                if (minutes) {
+                    value = hours + ':' + minutes;
+                } else {
+                    value = hours;
+                }
+            }
+
+            // Limit to 5 characters (HH:mm)
+            if (value.length > 5) {
+                value = value.substring(0, 5);
+            }
+
+            $(this).val(value);
+        });
+
+        // ============================================================
+        // TIME INPUT - Validate on blur
+        // ============================================================
+        $('.time-input').on('blur', function() {
+            var value = $(this).val();
+
+            // Check if empty
+            if (!value) {
+                $(this).removeClass('is-valid is-invalid');
+                return;
+            }
+
+            // Validate format (HH:mm)
+            var timeRegex = /^([0-1][0-9]|2[0-3]):[0-5][0-9]$/;
+
+            if (timeRegex.test(value)) {
+                $(this).removeClass('is-invalid').addClass('is-valid');
+            } else {
+                $(this).removeClass('is-valid').addClass('is-invalid');
+                toastr.warning('يرجى إدخال الوقت بصيغة 24 ساعة (HH:mm) مثال: 19:19');
+            }
+        });
+    });
+</script>
