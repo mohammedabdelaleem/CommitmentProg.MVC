@@ -11,7 +11,7 @@
         [HttpGet]
         public async Task<IActionResult> Index(CancellationToken cancellationToken = default)
         {
-            var entities = await _unitOfWork.Ranks.GetAllAsync( cancellationToken: cancellationToken);
+            var entities = await _unitOfWork.Ranks.GetAllAsync(x => x.IsActive, cancellationToken: cancellationToken);
             return View(nameof(Index), entities);
         }
 
@@ -75,27 +75,29 @@
                     message = Messages.ItemNotFound
                 });
             }
-            try
-            {
-                _unitOfWork.Ranks.Remove(entity);
-                await _unitOfWork.CompleteAsync(cancellationToken);
+      try
+      {
+        //_unitOfWork.Officers.Remove(entity);
+        entity.IsActive = false;
+        await _unitOfWork.CompleteAsync(cancellationToken);
 
-                return Json(new
-                {
-                    success = true,
-                    message = Messages.SuccessRemoveItem
-                });
-            }
-            catch
-            {
-                return Json(new
-                {
-                    success = false,
-                    message = Messages.ErrorRemoveItem
-                });
-            }
+        return Json(new
+        {
+          success = true,
+          message = Messages.SuccessRemoveItem
+        });
+      }
+      catch
+      {
+        return Json(new
+        {
+          success = false,
+          message = Messages.ErrorRemoveItem
+        });
+      }
 
-        }
 
     }
+
+  }
 }

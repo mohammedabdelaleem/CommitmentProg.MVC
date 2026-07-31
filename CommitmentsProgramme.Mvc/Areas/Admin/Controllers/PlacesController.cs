@@ -9,7 +9,7 @@
         [HttpGet]
         public async Task<IActionResult> Index(CancellationToken cancellationToken = default)
         {
-            var entities = await _unitOfWork.Places.GetAllAsync(orderByExpression: x => x.CreatedDate, order: OrderBy.Descending, cancellationToken: cancellationToken);
+            var entities = await _unitOfWork.Places.GetAllAsync(x => !x.IsDeleted, orderByExpression: x => x.CreatedDate, order: OrderBy.Descending, cancellationToken: cancellationToken);
             return View(nameof(Index), entities);
         }
 
@@ -74,27 +74,28 @@
                 });
             }
 
-            try
-            {
-                _unitOfWork.Places.Remove(entity);
-                await _unitOfWork.CompleteAsync(cancellationToken);
+      try
+      {
+        //_unitOfWork.Officers.Remove(entity);
+        entity.IsDeleted = true;
+        await _unitOfWork.CompleteAsync(cancellationToken);
 
-                return Json(new
-                {
-                    success = true,
-                    message = Messages.SuccessRemoveItem
-                });
-            }
-            catch
-            {
-                return Json(new
-                {
-                    success = false,
-                    message = Messages.ErrorRemoveItem
-                });
-            }
-
-        }
+        return Json(new
+        {
+          success = true,
+          message = Messages.SuccessRemoveItem
+        });
+      }
+      catch
+      {
+        return Json(new
+        {
+          success = false,
+          message = Messages.ErrorRemoveItem
+        });
+      }
 
     }
+
+  }
 }
